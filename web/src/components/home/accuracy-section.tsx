@@ -9,14 +9,26 @@ import { PillButton } from "@/components/ui/pill-button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { Accuracy } from "@/lib/data";
 import { readAccuracy } from "@/lib/derive";
-import { shortDate, thousands } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { dateWithYear, thousands } from "@/lib/format";
 
-function TotalStat({ label, right, total }: { label: string; right: number; total: number }) {
+// `tone`: the number's color. The model's is the default.
+function TotalStat({
+  label,
+  right,
+  total,
+  tone = "text-model",
+}: {
+  label: string;
+  right: number;
+  total: number;
+  tone?: string;
+}) {
   return (
     <div>
       <dt className="kicker text-ink2">{label}</dt>
       <dd>
-        <div className="mt-1.5 font-display text-[42px] leading-none tracking-[.01em] text-model">
+        <div className={cn("mt-1.5 font-display text-[42px] leading-none tracking-[.01em]", tone)}>
           {((right / total) * 100).toFixed(1)}%
         </div>
         <div className="mt-1 text-[13px] font-semibold text-ink2">
@@ -63,7 +75,6 @@ function SureTable({ bands }: { bands: Accuracy["bands"] }) {
           })}
         </tbody>
       </table>
-      <p className="mt-2 text-[12.5px] leading-normal text-ink2">{t.accuracy.sureNote}</p>
     </div>
   );
 }
@@ -72,11 +83,11 @@ export function AccuracySection({ accuracy }: { accuracy: Accuracy }) {
   const { t, locale } = useLocale();
   const [mode, setMode] = useState<ChartMode>("running");
   const { points, total } = readAccuracy(accuracy.cards);
-  const { tested, seasons, bands } = accuracy;
+  const { tested, seasons, bands, author } = accuracy;
 
   return (
     <section className="mt-12">
-      <SectionHeading title={t.accuracy.title} meta={t.accuracy.meta(thousands(tested.n), seasons[0].year)} />
+      <SectionHeading title={t.accuracy.title} />
 
       <div className="mt-3.5 grid gap-4 desk:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="glass min-w-0 rounded-card px-4 pt-5 pb-4 desk:px-[22px]">
@@ -92,12 +103,7 @@ export function AccuracySection({ accuracy }: { accuracy: Accuracy }) {
             </div>
           </div>
           <AccuracyChart points={points} mode={mode} />
-          <p className="mt-1.5 text-[12.5px] font-semibold text-ink2">
-            {mode === "running"
-              ? t.accuracy.runningNote(shortDate(points[0].date, locale))
-              : t.accuracy.perCardNote}{" "}
-            {t.accuracy.guessNote}
-          </p>
+          <p className="mt-1.5 text-[12.5px] font-semibold text-ink2">{t.accuracy.guessNote}</p>
           {accuracy.backtest && (
             <p className="mt-2.5 border-t border-line pt-2.5 text-[12.5px] leading-normal text-ink2">
               <b>{t.accuracy.backtestTitle}</b> {t.accuracy.backtestNote}
@@ -125,6 +131,19 @@ export function AccuracySection({ accuracy }: { accuracy: Accuracy }) {
           </div>
         ))}
       </dl>
+
+      {author.fights > 0 && author.since && (
+        <div className="glass mt-4 rounded-card px-5 py-[18px]">
+          <h3 className="kicker text-ink2">{t.accuracy.authorTitle}</h3>
+          <dl className="mt-3 grid grid-cols-2 gap-3.5 tablet:max-w-[420px]">
+            <TotalStat label={t.accuracy.author} right={author.right} total={author.fights} tone="text-ink" />
+            <TotalStat label={t.accuracy.authorModel} right={author.model} total={author.fights} />
+          </dl>
+          <p className="mt-3 max-w-[80ch] text-[12.5px] leading-normal text-ink2">
+            {t.accuracy.authorNote(dateWithYear(author.since, locale))}
+          </p>
+        </div>
+      )}
 
       <Link
         href="/past"

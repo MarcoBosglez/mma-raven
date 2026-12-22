@@ -6,12 +6,13 @@ import { FightCard } from "@/components/fight/fight-card";
 import { BacktestNote, Score } from "@/components/past/score";
 import { useLocale } from "@/components/providers/locale-provider";
 import type { PastEvent } from "@/lib/data";
-import { scoreCard } from "@/lib/derive";
+import { scoreAuthor, scoreCard } from "@/lib/derive";
 import { weekdayDate } from "@/lib/format";
 
 export function PastEventPage({ event }: { event: PastEvent }) {
   const { t, locale } = useLocale();
   const { model, market, fights } = scoreCard(event.bouts);
+  const author = scoreAuthor(event.bouts);
 
   return (
     <main className="pt-8">
@@ -30,7 +31,11 @@ export function PastEventPage({ event }: { event: PastEvent }) {
       <div className="glass mt-6 rounded-card px-5 py-[18px]">
         <Score right={model} total={fights} large />
         <div className="mt-4 space-y-1.5 border-t border-line pt-3">
-          <p className="text-[13px] leading-normal text-ink2">{t.past.scored(fights, event.bouts.length)} {t.past.favorites(market, fights)}</p>
+          <p className="text-[13px] leading-normal text-ink2">{fights < event.bouts.length && <>{t.past.scored(fights, event.bouts.length)} </>}
+            {t.past.favorites(market, fights)}</p>
+          {author.fights > 0 && (
+            <p className="text-[13px] leading-normal text-ink2">{t.past.authorScore(author.right, author.model, author.fights)}</p>
+          )}
           {!event.live && <BacktestNote />}
         </div>
       </div>

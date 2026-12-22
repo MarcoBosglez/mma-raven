@@ -8,6 +8,8 @@ web/data/results.json has one entry per event, keyed by its ufcstats id:
                it. That's what the weekly job does since December 2026: it trains again before every card
 Each event has its whole card. Only fights with a winner, the model's number and the market's
 number count toward the score: the site shows the rest without a right or wrong.
+On live cards, a fight can also have authorPick: the site author's own pick, published with the model's
+(author_pick in the card). It never counts toward the model's score.
 pipeline/details.py keeps what each fight's own page shows.
 Scored events are never changed or added twice. A live card replaces its own backtest.
 """
@@ -152,6 +154,14 @@ def score_live_cards():
                 chances[fid] = tuple(1 - p for p in chances[fid])
         scored = score_event(finished, chances, debuts, live=True)
         if scored:
+            # the author's own pick, kept apart from the model's: on the same corner as the result
+            picks = {f["fight_id"]: f["author_pick"] for f in card["fights"] if f.get("author_pick")}
+            for b in scored["bouts"]:
+                if b["id"] in picks:
+                    side = picks[b["id"]]["side"]
+                    if card_red[b["id"]] != b["redId"]:
+                        side = "blue" if side == "red" else "red"
+                    b["authorPick"] = {"side": side, "confidence": picks[b["id"]]["confidence"]}
             red_ids = dict(zip(finished["fight_id"], finished["red_id"]))
             details.update({f["fight_id"]: live_details(f, red_ids[f["fight_id"]]) for f in card["fights"] if f["fight_id"] in red_ids})
             events[event_id] = scored

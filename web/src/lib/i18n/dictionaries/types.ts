@@ -48,7 +48,6 @@ export type Dictionary = {
     kicker: (date: string) => string;
     overKicker: (date: string) => string; // once it's over
     versus: string;
-    fights: (n: number) => string;
   };
   card: {
     title: string;
@@ -62,11 +61,12 @@ export type Dictionary = {
     coMain: string;
     rounds: (n: number) => string;
     ourPick: string;
+    authorPick: string; // the site author's own pick, next to the model's
+    confidence: (n: number) => string; // how sure he is, 1 to 5
     noPick: string;
     // `agrees` with the pick: undefined without one
     odds: (name: string, pct: number, agrees?: boolean) => string;
     noOdds: string;
-    oddsHint: string; // what the odds are
     debut: (names: string[]) => string; // no pick
     debutPick: (names: string[]) => string; // there's a pick
     details: string; // link to the fight's page
@@ -76,14 +76,11 @@ export type Dictionary = {
   weight: Record<WeightClass, string>;
   accuracy: {
     title: string;
-    meta: (fights: string, year: string) => string;
     view: string;
     running: string;
     perCard: string;
     runningTitle: string;
     perCardTitle: string;
-    runningNote: (since: string) => string;
-    perCardNote: string;
     guessNote: string; // the dashed line
     cardColumn: string;
     recent: (cards: number) => string;
@@ -92,22 +89,22 @@ export type Dictionary = {
     chance: string; // column: the model's chance for its pick
     right: string; // column: how often those picks won
     fights: string; // column
-    sureNote: string;
     season: (year: string) => string;
     backtestTitle: string;
     backtestNote: string;
     seeCards: string;
+    authorTitle: string; // the author's picks next to the model's
+    author: string;
+    authorModel: string; // the model on the same fights
+    authorNote: (since: string) => string;
   };
   questions: {
     title: string;
-    meta: string;
     list: (fights: string, model: string, market: string) => { question: string; answer: string }[];
   };
   past: {
     title: string;
     event: string; // next to an event's date
-    intro: string;
-    month: (cards: number) => string;
     fights: (n: number) => string;
     backtest: string;
     back: string;
@@ -123,11 +120,13 @@ export type Dictionary = {
     titleBout: string;
     right: string;
     wrong: string;
+    authorRight: string; // for screen readers, next to his pick
+    authorWrong: string;
+    authorScore: (right: number, model: number, fights: number) => string; // on one card
   };
   method: Record<Method, string>;
   compare: {
     title: string;
-    meta: (fights: number) => string;
     last: string;
     next: string;
     right: string;
@@ -148,8 +147,6 @@ export type Dictionary = {
   lastFights: {
     title: (n: number) => string;
     before: (n: number) => string; // on a past fight's photo, so short
-    meta: string;
-    metaPast: string;
     results: Record<LastFight["result"], (opponent: string) => string>;
     // what the opponent was ranked that night
     rank: (n: number) => string;
@@ -183,7 +180,6 @@ export type Dictionary = {
     tapeRows: Record<"record" | "ufcRecord" | "age" | "height" | "reach" | "stance", string>;
     stances: Record<string, string>;
     stats: string;
-    statsMeta: string;
     statRows: Record<StatName, string>;
     statsNote: string;
     others: string;
@@ -205,12 +201,10 @@ export type Dictionary = {
     testedOn: string;
     builtWith: string;
     howTitle: string;
-    howMeta: string;
     steps: { title: string; body: string }[];
     // Our picks next to the betting favorites.
     versus: {
       title: string;
-      meta: (fights: string, year: string) => string;
       byYear: string;
       year: string;
       ours: string;
@@ -227,7 +221,6 @@ export type Dictionary = {
   };
   search: {
     title: string;
-    intro: string;
     label: string; // above the box
     placeholder: string;
     hint: string; // before two letters are typed

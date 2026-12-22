@@ -56,14 +56,13 @@ export function PastList({ events }: { events: PastEventRow[] }) {
   return (
     <main className="pt-10">
       <h1 className="font-display text-[clamp(40px,8vw,72px)] leading-none uppercase">{t.past.title}</h1>
-      <p className="mt-4 max-w-[75ch] text-base leading-relaxed text-ink2">{t.past.intro}</p>
-      {events.some((e) => !e.live) && <BacktestNote className="mt-2" />}
+      {events.some((e) => !e.live) && <BacktestNote className="mt-4" />}
 
       {months.map((month) => {
         const cards = events.filter((e) => e.date.startsWith(month));
         return (
           <section key={month} className="mt-9">
-            <SectionHeading title={monthYear(month, locale)} meta={t.past.month(cards.length)} />
+            <SectionHeading title={monthYear(month, locale)} />
             <ul className="mt-3.5 flex flex-col gap-2.5">
               {cards.map((event) => (
                 <li key={event.id}>

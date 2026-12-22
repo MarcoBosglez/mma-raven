@@ -6,7 +6,7 @@ import { MethodChart } from "@/components/ui/method-chart";
 import { ResultBadge } from "@/components/ui/result-badge";
 import { KindTag } from "@/components/ui/tags";
 import type { AnyBout, PastBout } from "@/lib/data";
-import { pickedRight, readBout, readPastBout, type Split } from "@/lib/derive";
+import { authorRight, pickedRight, readBout, readPastBout, type Split } from "@/lib/derive";
 import { cn } from "@/lib/utils";
 
 // Each fighter's chance on their own side. The pick is solid, the other one faded.
@@ -28,6 +28,23 @@ function ChanceBar({ split, names }: { split: Split; names: Record<"red" | "blue
         {split.blue}%
       </span>
     </div>
+  );
+}
+
+// Marco's own pick, under ours, and once it's over whether he got it right.
+function AuthorPick({ bout, past, names }: { bout: AnyBout; past?: PastBout; names: Record<"red" | "blue", string> }) {
+  const { t } = useLocale();
+  const pick = bout.authorPick;
+  if (!pick) return null;
+  const right = past && authorRight(past);
+  return (
+    <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[15px]">
+      <span>
+        {t.card.authorPick}: <b>{names[pick.side]}</b>{" "}
+        <span className="text-ink2">· {t.card.confidence(pick.confidence)}</span>
+      </span>
+      {right !== undefined && <ResultBadge right={right} label={right ? t.past.authorRight : t.past.authorWrong} />}
+    </p>
   );
 }
 
@@ -117,6 +134,7 @@ export function PickSummary({
         </div>
       )}
       <MethodChart bout={bout} className="mt-4 border-t border-line pt-3 text-left" />
+      <AuthorPick bout={bout} past={past} names={names} />
       <p className="mt-3 text-[13px] text-ink2">{odds}</p>
     </div>
   );

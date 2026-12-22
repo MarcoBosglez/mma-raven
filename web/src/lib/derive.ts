@@ -83,6 +83,22 @@ export function pickedRight(bout: PastBout) {
   return model && winner ? model.side === winner : undefined;
 }
 
+// Whether the author called it. Undefined without his pick or a winner.
+export function authorRight(bout: PastBout) {
+  const { winner } = readPastBout(bout);
+  return bout.authorPick && winner ? bout.authorPick.side === winner : undefined;
+}
+
+// The author's picks next to the model's, on the finished fights that both of them picked.
+export function scoreAuthor(bouts: PastBout[]) {
+  const both = bouts.filter((b) => authorRight(b) !== undefined && pickedRight(b) !== undefined);
+  return {
+    right: both.filter((b) => authorRight(b)).length,
+    model: both.filter((b) => pickedRight(b)).length,
+    fights: both.length,
+  };
+}
+
 export function scoreCard(bouts: PastBout[]) {
   const scored = bouts.map(readPastBout).filter((b) => b.scored);
   return {

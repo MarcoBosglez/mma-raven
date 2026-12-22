@@ -96,7 +96,7 @@ export function FightPage({ fight }: { fight: Fight }) {
 
       {others.length > 0 && (
         <section className="mt-10">
-          <SectionHeading title={t.fight.others} meta={eventName} />
+          <SectionHeading title={t.fight.others} />
           <ul className="glass mt-3.5 rounded-card px-4 py-1.5 desk:grid desk:grid-cols-2 desk:gap-x-10 desk:px-6 desk:[&>li:nth-child(2)]:border-t-0">
             {others.map((other) => (
               <PickRow key={other.id} fight={other} />

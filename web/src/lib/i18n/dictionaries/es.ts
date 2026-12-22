@@ -48,7 +48,7 @@ export const es: Dictionary = {
   },
   notice: {
     title: "No es un sitio de apuestas.",
-    body: "Son predicciones de un modelo de machine learning hecho por un estudiante, para aprender y comparar. Aquí no hay enlaces ni consejos para apostar.",
+    body: "Son predicciones de machine learning de un estudiante, sin enlaces ni consejos para apostar.",
   },
   common: { rank: (n) => `#${n}`, champion: "Campeón" },
   kind: { upset: "Sorpresa", flip: "Moneda al aire", noPick: "Sin predicción" },
@@ -56,7 +56,6 @@ export const es: Dictionary = {
     kicker: (date) => `Predicciones UFC · Evento estelar · ${date}`,
     overKicker: (date) => `Resultados UFC · Evento estelar · ${date}`,
     versus: "vs",
-    fights: (n) => `${n} peleas en la cartelera.`,
   },
   card: {
     title: "Predicciones UFC: próxima cartelera",
@@ -70,10 +69,11 @@ export const es: Dictionary = {
     coMain: "Co-estelar",
     rounds: (n) => `${n} rounds`,
     ourPick: "Nuestra elección",
+    authorPick: "La elección de Marco",
+    confidence: (n) => `confianza ${n} de 5`,
     noPick: "Sin predicción",
     odds: (name, pct, agrees) => `Los momios ${agrees ? "coinciden:" : "favorecen a"} ${name}, ${pct}%`,
     noOdds: "Aún no hay momios",
-    oddsHint: "Momios = a quién favorecen las casas de apuestas. Solo para comparar.",
     debut: (names) => `debut en UFC de ${names.join(" y ")}, sin peleas anteriores registradas`,
     debutPick: (names) => `debut en UFC de ${names.join(" y ")}, así que hay menos información`,
     details: "Ver a fondo",
@@ -98,15 +98,12 @@ export const es: Dictionary = {
   },
   accuracy: {
     title: "Precisión de nuestras predicciones",
-    meta: (fights, year) => `probado en ${fights} peleas desde ${year}`,
     view: "Vista de la gráfica",
     running: "Acumulada",
     perCard: "Por cartelera",
     runningTitle: "Precisión acumulada",
     perCardTitle: "Precisión por cartelera",
-    runningNote: (since) => `Línea = porcentaje de aciertos acumulado desde el ${since}.`,
-    perCardNote: "Barras = porcentaje de aciertos en cada cartelera.",
-    guessNote: "Línea punteada = 50%, lo que se acertaría adivinando.",
+    guessNote: "La línea punteada es 50%, lo que se acertaría adivinando.",
     cardColumn: "Cartelera",
     recent: (cards) => `Últimas ${cards} carteleras`,
     since: (year) => `Desde ${year}`,
@@ -114,16 +111,18 @@ export const es: Dictionary = {
     chance: "Prob.",
     right: "Acertó",
     fights: "Peleas",
-    sureNote: "Prob. = la probabilidad que el modelo le dio a su elección. Acertó = cada cuánto ganó esa elección.",
     season: (year) => `Temporada ${year}`,
     backtestTitle: "Simulación.",
-    backtestNote:
-      "Las carteleras con esta etiqueta se calificaron después de las peleas, cada una con un modelo que solo aprendió de las peleas anteriores. Las que se predigan aquí antes de que ocurran aparecerán sin ella.",
+    backtestNote: "Se calificó después de las peleas, con un modelo que solo aprendió de las peleas anteriores a cada cartelera.",
     seeCards: "Ver todas las carteleras pasadas",
+    authorTitle: "Las elecciones de Marco junto a las del modelo",
+    author: "Marco",
+    authorModel: "Modelo, mismas peleas",
+    authorNote: (since) =>
+      `Marco hizo este sitio, y sus elecciones nunca cambian las del modelo. Aquí cuentan las peleas terminadas que eligieron los dos, desde el ${since}.`,
   },
   questions: {
     title: "Las predicciones UFC, explicadas",
-    meta: "respuestas rápidas",
     list: (fights, model, market) => [
       {
         question: "¿Qué tan precisas son estas predicciones de UFC?",
@@ -147,15 +146,11 @@ export const es: Dictionary = {
   past: {
     title: "Predicciones UFC pasadas",
     event: "predicciones y resultados",
-    intro: "Abre una cartelera para ver cada pelea: a quién elegimos, quién ganó y a quién favorecían los momios.",
-    month: (cards) => `${cards} ${cards === 1 ? "cartelera" : "carteleras"}`,
     fights: (n) => `${n} peleas`,
     backtest: "simulación",
     back: "Todas las carteleras",
     scored: (scored, onCard) =>
-      scored === onCard
-        ? `El marcador cuenta las ${onCard} peleas.`
-        : `El marcador cuenta ${scored} de las ${onCard} peleas: las que tuvieron ganador, predicción y momios.`,
+      `El marcador cuenta ${scored} de las ${onCard} peleas: las que tuvieron ganador, predicción y momios.`,
     favorites: (right, scored) => `Los favoritos de las apuestas ganaron ${right} de esas ${scored}.`,
     winner: "Ganó",
     draw: "Empate",
@@ -167,6 +162,10 @@ export const es: Dictionary = {
     titleBout: "Título",
     right: "Acertamos",
     wrong: "Fallamos",
+    authorRight: "Marco acertó",
+    authorWrong: "Marco falló",
+    authorScore: (right, model, fights) =>
+      `Elecciones de Marco en esta cartelera: ${right} de ${fights} acertadas. El modelo acertó ${model} de esas ${fights}.`,
   },
   method: {
     ko: "KO/TKO",
@@ -179,7 +178,6 @@ export const es: Dictionary = {
   },
   compare: {
     title: "La cartelera pasada y esta",
-    meta: (fights) => `elecciones del modelo · ${fights} peleas principales`,
     last: "Predicciones de la cartelera pasada",
     next: "Predicciones de esta cartelera",
     right: "aciertos",
@@ -202,8 +200,6 @@ export const es: Dictionary = {
   lastFights: {
     title: (n) => `Últimas ${n} peleas`,
     before: (n) => `${n} peleas antes de esta`,
-    meta: "la más reciente primero",
-    metaPast: "antes de esta pelea, la más reciente primero",
     results: {
       win: (opponent) => `Victoria contra ${opponent}`,
       loss: (opponent) => `Derrota contra ${opponent}`,
@@ -251,7 +247,6 @@ export const es: Dictionary = {
     tapeRows: { record: "Récord", ufcRecord: "En la UFC", age: "Edad", height: "Estatura", reach: "Alcance", stance: "Guardia" },
     stances: { Orthodox: "Diestra", Southpaw: "Zurda", Switch: "Ambas", "Open Stance": "Abierta", Sideways: "De lado" },
     stats: "Estadísticas UFC",
-    statsMeta: "antes de la pelea",
     statRows: {
       landed: "Golpes conectados por min",
       accuracy: "Precisión de golpeo",
@@ -262,7 +257,7 @@ export const es: Dictionary = {
       tdDefense: "Derribos evitados",
       subs: "Intentos de sumisión por 15 min",
     },
-    statsNote: "Solo golpes significativos. El lado más brillante tiene el mejor número. Estadísticas de ufcstats.com.",
+    statsNote: "Solo golpes significativos, antes de la pelea. De ufcstats.com.",
     others: "Más peleas de esta cartelera",
   },
   about: {
@@ -284,7 +279,6 @@ export const es: Dictionary = {
     testedOn: "Peleas usadas para probarlo",
     builtWith: "Hecho con",
     howTitle: "Cómo funciona",
-    howMeta: "paso a paso",
     steps: [
       {
         title: "Juntar las peleas",
@@ -305,7 +299,6 @@ export const es: Dictionary = {
     ],
     versus: {
       title: "Nuestras predicciones y los momios",
-      meta: (fights, year) => `${fights} peleas desde ${year}`,
       byYear: "Cada cuánto acertó cada uno",
       year: "Año",
       ours: "Nuestras predicciones",
@@ -324,7 +317,6 @@ export const es: Dictionary = {
   },
   search: {
     title: "Buscar peleas",
-    intro: "Escribe el nombre de un peleador para encontrar sus peleas en este sitio: todas las carteleras de UFC desde enero de 2026 y la próxima.",
     label: "Nombre del peleador",
     placeholder: "Por ejemplo, Diego Lopes",
     hint: "Escribe al menos dos letras.",

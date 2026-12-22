@@ -11,7 +11,7 @@ export function Questions({ tested }: { tested: Accuracy["tested"] }) {
 
   return (
     <section className="mt-12">
-      <SectionHeading title={t.questions.title} meta={t.questions.meta} />
+      <SectionHeading title={t.questions.title} />
       <div className="mt-3.5 grid gap-3 desk:grid-cols-2 desk:gap-4">
         {t.questions.list(thousands(tested.n), pct(tested.modelPct), pct(tested.marketPct)).map(({ question, answer }) => (
           <div key={question} className="glass rounded-card px-5 py-[18px]">

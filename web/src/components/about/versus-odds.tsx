@@ -35,7 +35,7 @@ export function VersusOdds({ tested, seasons, versus }: Pick<Accuracy, "tested" 
 
   return (
     <section className="mt-12">
-      <SectionHeading title={text.title} meta={text.meta(thousands(tested.n), seasons[0].year)} />
+      <SectionHeading title={text.title} />
       <div className="mt-3.5 grid gap-4 desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="glass min-w-0 rounded-card px-5 py-[18px]">
           <h3 className="kicker text-ink2">{text.byYear}</h3>

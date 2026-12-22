@@ -125,7 +125,7 @@ export function LastFightsSection({ bout, past }: { bout: Fight["bout"]; past: b
   const most = Math.max(...corners.map((fighter) => fighter.lastFights.length));
   return (
     <section className="mt-10">
-      <SectionHeading title={t.lastFights.title(most)} meta={past ? t.lastFights.metaPast : t.lastFights.meta} />
+      <SectionHeading title={(past ? t.lastFights.before : t.lastFights.title)(most)} />
       <div className="mt-3.5 grid items-start gap-4 desk:grid-cols-2">
         {corners.map((fighter) => (
           <div key={fighter.name} className="glass min-w-0 rounded-card px-4 pt-[18px] pb-2 desk:px-6">

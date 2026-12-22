@@ -55,6 +55,9 @@ export type Fighter = {
 // A comment on a fight, from src/data/notes.ts.
 export type Note = { en?: string; es?: string };
 
+// The site author's own pick, typed before the card and published with the model's. Never part of the model's score.
+export type AuthorPick = { side: "red" | "blue"; confidence: number }; // 1 to 5, 5 = the most sure
+
 export type Bout = {
   id: string;
   slug: string; // its page: /fights/yair-rodriguez-vs-steve-garcia-2027-01-16
@@ -73,6 +76,7 @@ export type Bout = {
   // Each corner's three add up to the model's chance for it.
   methods?: { red: MethodChances; blue: MethodChances };
   note?: Note;
+  authorPick?: AuthorPick;
 };
 
 // What the fight cards draw: a fight on the next card, or a past one, which knows less about the fighters.
@@ -110,6 +114,7 @@ export type PastBout = {
   debuts: string[];
   rounds?: number; // scheduled. Only on the event's own page, like lastFights and note
   note?: Note;
+  authorPick?: AuthorPick; // only on cards picked here before they happened
   method: Method;
   round: number; // the one it ended in
   time: string; // into the last round, "4:12"
@@ -198,7 +203,11 @@ export type Accuracy = {
   tested: { right: number; n: number; modelPct: number; marketPct: number }; // every season together
   versus: VersusOdds;
   backtest: boolean; // some of these numbers come from the backtest
+  author: AuthorScore;
 };
+
+// The author's picks on finished fights that both he and the model picked: how many each got right.
+export type AuthorScore = { right: number; model: number; fights: number; since?: string }; // since: first card
 
 // What the data holds, for the About page.
 export type Numbers = {

@@ -23,15 +23,12 @@ export function FightList({ card }: { card: Card }) {
         meta={t.card.meta(weekdayDate(card.date, locale).replace(",", ""), shortDate(card.updated, locale))}
       />
 
-      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <div role="group" aria-label={t.card.filter} className="flex flex-wrap gap-2">
-          {TABS.map((which) => (
-            <PillButton key={which} on={tab === which} onClick={() => setTab(which)}>
-              {t.card[which]} <span className="opacity-65">{boutsIn(which).length}</span>
-            </PillButton>
-          ))}
-        </div>
-        <p className="text-[12.5px] text-ink2">{t.card.oddsHint}</p>
+      <div role="group" aria-label={t.card.filter} className="mt-3.5 flex flex-wrap gap-2">
+        {TABS.map((which) => (
+          <PillButton key={which} on={tab === which} onClick={() => setTab(which)}>
+            {t.card[which]} <span className="opacity-65">{boutsIn(which).length}</span>
+          </PillButton>
+        ))}
       </div>
 
       <div className="mt-3.5 flex flex-col gap-3">

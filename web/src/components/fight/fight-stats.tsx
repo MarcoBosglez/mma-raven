@@ -15,13 +15,11 @@ const VALUE = "font-display text-[21px] leading-none tracking-[.01em]";
 // A table with red's numbers on the left and blue's on the right.
 function Panel({
   title,
-  meta,
   names,
   note,
   children,
 }: {
   title: string;
-  meta?: string;
   names: Names;
   note?: string;
   children: React.ReactNode;
@@ -29,7 +27,6 @@ function Panel({
   return (
     <section className="glass min-w-0 rounded-card px-4 py-[18px] desk:px-6">
       <h2 className="font-display text-[24px] leading-tight tracking-[.01em] uppercase">{title}</h2>
-      {meta && <p className="text-[13px] font-semibold text-ink2">{meta}</p>}
       <table className="mt-3 w-full table-fixed text-center">
         <thead>
           <tr className="kicker text-ink2">
@@ -101,7 +98,7 @@ function Bar({ side, share, better }: { side: Side; share: number; better: boole
 export function FightStats({ tape, names }: Props) {
   const { t } = useLocale();
   return (
-    <Panel title={t.fight.stats} meta={t.fight.statsMeta} names={names} note={t.fight.statsNote}>
+    <Panel title={t.fight.stats} names={names} note={t.fight.statsNote}>
       {STATS.map((stat) => {
         const red = tape.red.stats[stat];
         const blue = tape.blue.stats[stat];

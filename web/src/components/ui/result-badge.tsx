@@ -5,7 +5,8 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { cn } from "@/lib/utils";
 
 // Whether the pick was right, once the fight is over. Not W or L: those read like the fighter's result.
-export function ResultBadge({ right, words = false }: { right: boolean; words?: boolean }) {
+// `label` replaces "We got it right/wrong", for a pick that isn't the model's.
+export function ResultBadge({ right, words = false, label }: { right: boolean; words?: boolean; label?: string }) {
   const { t } = useLocale();
   const Icon = right ? Check : X;
   return (
@@ -16,7 +17,7 @@ export function ResultBadge({ right, words = false }: { right: boolean; words?: 
       )}
     >
       <Icon size={14} strokeWidth={3} aria-hidden="true" />
-      <span className={cn(!words && "sr-only")}>{right ? t.past.right : t.past.wrong}</span>
+      <span className={cn(!words && "sr-only")}>{label ?? (right ? t.past.right : t.past.wrong)}</span>
     </span>
   );
 }

@@ -75,7 +75,7 @@ export function AboutPage({ numbers, accuracy }: { numbers: Numbers; accuracy: P
       </div>
 
       <section className="mt-12">
-        <SectionHeading title={t.about.howTitle} meta={t.about.howMeta} />
+        <SectionHeading title={t.about.howTitle} />
         <ol className="mt-3.5 grid gap-3 desk:grid-cols-2 desk:gap-4">
           {t.about.steps.map((step, i) => (
             <li key={step.title} className="glass flex gap-4 rounded-card px-5 py-[18px]">

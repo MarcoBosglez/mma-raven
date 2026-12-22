@@ -2,7 +2,7 @@
 // shapes the components use. Only import values from here in server
 // components: results.json holds every card since 2023.
 import { notes } from "@/data/notes";
-import { lastName, pickedRight, readPastBout, scoreCard } from "@/lib/derive";
+import { lastName, pickedRight, readPastBout, scoreAuthor, scoreCard } from "@/lib/derive";
 import detailsFile from "../../../data/details.json";
 import fighters from "../../../data/fighters.json";
 import numbersFile from "../../../data/numbers.json";
@@ -10,6 +10,7 @@ import predictions from "../../../data/predictions.json";
 import results from "../../../data/results.json";
 import type {
   Accuracy,
+  AuthorPick,
   AccuracyPoint,
   Bout,
   Card,
@@ -89,6 +90,7 @@ type RawFight = {
   prediction: { p_red: number } | null;
   win_methods?: RawMethods;
   debuts: string[];
+  author_pick?: AuthorPick;
 };
 
 // "UFC 335: Oliveira vs. Lopes" -> "ufc-335-oliveira-vs-lopes"
@@ -200,6 +202,7 @@ function toBout(raw: RawFight, i: number): Bout {
     methods: toMethods(raw.win_methods) ?? undefined,
     debuts: [red, blue].filter((f) => raw.debuts.includes(f.name)).map((f) => f.lastName),
     note: noteFor(raw.red.name, raw.blue.name, predictions.date),
+    authorPick: raw.author_pick,
   };
 }
 
@@ -276,9 +279,9 @@ function resultsFor(bouts: Bout[], event: PastEvent): Card["results"] {
     event.bouts.flatMap((past) => {
       const bout = bouts.find((b) => b.id === past.id);
       if (!bout) return [];
-      const { red, blue, modelRed, marketRed } = bout;
+      const { red, blue, modelRed, marketRed, authorPick } = bout;
       const result = red.name === past.red.name ? past.result : SWITCHED[past.result];
-      return [[past.id, { ...past, red, blue, modelRed, marketRed, result }]];
+      return [[past.id, { ...past, red, blue, modelRed, marketRed, authorPick, result }]];
     }),
   );
 }
@@ -472,6 +475,10 @@ export const accuracy: Accuracy = {
   tested: total(events.map(toPoint)),
   versus: versusOdds(),
   backtest: events.some((e) => !e.live),
+  author: {
+    ...scoreAuthor(events.flatMap((e) => e.bouts)),
+    since: events.find((e) => e.bouts.some((b) => b.authorPick))?.date,
+  },
 };
 
 export const numbers: Numbers = numbersFile;

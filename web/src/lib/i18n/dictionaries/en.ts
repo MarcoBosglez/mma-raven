@@ -43,7 +43,7 @@ export const en: Dictionary = {
   logo: { tagline: "made by @marcobglz", home: "Mantis, home" },
   notice: {
     title: "Not a betting site.",
-    body: "These are predictions from a student's machine-learning model, shared to learn and compare. There are no betting links or tips here.",
+    body: "These are a student's machine-learning predictions, with no betting links or tips.",
   },
   common: { rank: (n) => `#${n}`, champion: "Champion" },
   kind: { upset: "Upset pick", flip: "Coin flip", noPick: "No pick" },
@@ -51,7 +51,6 @@ export const en: Dictionary = {
     kicker: (date) => `UFC predictions · Main event · ${date}`,
     overKicker: (date) => `UFC results · Main event · ${date}`,
     versus: "vs",
-    fights: (n) => `${n} fights on the card.`,
   },
   card: {
     title: "UFC picks: next card",
@@ -65,10 +64,11 @@ export const en: Dictionary = {
     coMain: "Co-main",
     rounds: (n) => `${n} Rounds`,
     ourPick: "Our pick",
+    authorPick: "Marco's pick",
+    confidence: (n) => `confidence ${n} of 5`,
     noPick: "No pick",
     odds: (name, pct, agrees) => `The betting odds ${agrees ? "agree:" : "favor"} ${name}, ${pct}%`,
     noOdds: "No betting odds yet",
-    oddsHint: "Betting odds = who the sportsbooks favor. Only to compare.",
     debut: (names) => `UFC debut for ${names.join(" and ")}, no earlier fights on record`,
     debutPick: (names) => `UFC debut for ${names.join(" and ")}, so there's less to go on`,
     details: "Full breakdown",
@@ -93,15 +93,12 @@ export const en: Dictionary = {
   },
   accuracy: {
     title: "How accurate our picks are",
-    meta: (fights, year) => `tested on ${fights} fights since ${year}`,
     view: "Chart view",
     running: "Running",
     perCard: "Per card",
     runningTitle: "Running accuracy",
     perCardTitle: "Accuracy per card",
-    runningNote: (since) => `Line = share of fights called right, accumulated since ${since}.`,
-    perCardNote: "Bars = share of fights called right on each card.",
-    guessNote: "Dashed line = 50%, what guessing would get.",
+    guessNote: "The dashed line is 50%, what guessing would get.",
     cardColumn: "Card",
     recent: (cards) => `Last ${cards} cards`,
     since: (year) => `Since ${year}`,
@@ -109,16 +106,18 @@ export const en: Dictionary = {
     chance: "Chance",
     right: "Right",
     fights: "Fights",
-    sureNote: "Chance = what the model gave its pick. Right = how often those picks won.",
     season: (year) => `${year} season`,
     backtestTitle: "Backtest.",
-    backtestNote:
-      "Cards with this label were scored after the fact, each one by a model that only learned from the fights before it. Cards predicted here before they happen will show up without it.",
+    backtestNote: "Scored after the fact, by a model that only learned from the fights before each card.",
     seeCards: "See every past card",
+    authorTitle: "Marco's picks next to the model's",
+    author: "Marco",
+    authorModel: "Model, same fights",
+    authorNote: (since) =>
+      `Marco made this site, and his picks never change the model's. This counts the finished fights they both picked, since ${since}.`,
   },
   questions: {
     title: "UFC predictions, explained",
-    meta: "quick answers",
     list: (fights, model, market) => [
       {
         question: "How accurate are these UFC predictions?",
@@ -142,15 +141,10 @@ export const en: Dictionary = {
   past: {
     title: "Past UFC predictions",
     event: "predictions and results",
-    intro: "Open a card to see every fight: who we picked, who won, and who the betting odds favored.",
-    month: (cards) => `${cards} ${cards === 1 ? "card" : "cards"}`,
     fights: (n) => `${n} fights`,
     backtest: "backtest",
     back: "All past cards",
-    scored: (scored, onCard) =>
-      scored === onCard
-        ? `The score counts all ${onCard} fights.`
-        : `The score counts ${scored} of the ${onCard} fights: the ones with a winner, a pick and betting odds.`,
+    scored: (scored, onCard) => `The score counts ${scored} of the ${onCard} fights: the ones with a winner, a pick and betting odds.`,
     favorites: (right, scored) => `The betting favorites won ${right} of those ${scored}.`,
     winner: "Winner",
     draw: "Draw",
@@ -162,6 +156,10 @@ export const en: Dictionary = {
     titleBout: "Title",
     right: "We got it right",
     wrong: "We got it wrong",
+    authorRight: "Marco got it right",
+    authorWrong: "Marco got it wrong",
+    authorScore: (right, model, fights) =>
+      `Marco's picks on this card: ${right} of ${fights} right. The model got ${model} of those ${fights}.`,
   },
   method: {
     ko: "KO/TKO",
@@ -174,7 +172,6 @@ export const en: Dictionary = {
   },
   compare: {
     title: "Last card vs this card",
-    meta: (fights) => `the model's picks · top ${fights} fights`,
     last: "Last card's predictions",
     next: "This card's predictions",
     right: "picks right",
@@ -197,8 +194,6 @@ export const en: Dictionary = {
   lastFights: {
     title: (n) => `Last ${n} fights`,
     before: (n) => `Last ${n} before this`,
-    meta: "newest first",
-    metaPast: "before this fight, newest first",
     results: {
       win: (opponent) => `Win over ${opponent}`,
       loss: (opponent) => `Loss to ${opponent}`,
@@ -246,7 +241,6 @@ export const en: Dictionary = {
     tapeRows: { record: "Record", ufcRecord: "In the UFC", age: "Age", height: "Height", reach: "Reach", stance: "Stance" },
     stances: {},
     stats: "UFC stats",
-    statsMeta: "going into the fight",
     statRows: {
       landed: "Strikes landed per min",
       accuracy: "Striking accuracy",
@@ -257,7 +251,7 @@ export const en: Dictionary = {
       tdDefense: "Takedowns stopped",
       subs: "Submission tries per 15 min",
     },
-    statsNote: "Significant strikes only. The brighter side has the better number. Career stats from ufcstats.com.",
+    statsNote: "Significant strikes only, going into the fight. From ufcstats.com.",
     others: "More fights on this card",
   },
   about: {
@@ -279,7 +273,6 @@ export const en: Dictionary = {
     testedOn: "Fights used to test it",
     builtWith: "Built with",
     howTitle: "How it works",
-    howMeta: "step by step",
     steps: [
       {
         title: "Collect the fights",
@@ -300,7 +293,6 @@ export const en: Dictionary = {
     ],
     versus: {
       title: "Our picks and the betting odds",
-      meta: (fights, year) => `${fights} fights since ${year}`,
       byYear: "How often each one was right",
       year: "Year",
       ours: "Our picks",
@@ -318,7 +310,6 @@ export const en: Dictionary = {
   },
   search: {
     title: "Search fights",
-    intro: "Type a fighter's name to find their fights on this site: every UFC card since January 2026 and the next card.",
     label: "Fighter's name",
     placeholder: "For example, Diego Lopes",
     hint: "Type at least two letters.",

@@ -14,7 +14,6 @@ export function MainEvent({ card }: { card: Card }) {
 
   return (
     <FightHero bout={bout} past={past} kicker={past ? t.hero.overKicker(date) : t.hero.kicker(date)}>
-      <span className="text-[14.5px] text-ink2">{t.hero.fights(card.bouts.length)}</span>
       <DetailsLink bout={bout} />
     </FightHero>
   );

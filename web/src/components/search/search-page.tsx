@@ -192,7 +192,6 @@ export function SearchPage({ index, initial }: { index: SearchIndex; initial: st
   return (
     <main className="pt-10">
       <h1 className="font-display text-[clamp(40px,8vw,72px)] leading-none uppercase">{t.search.title}</h1>
-      <p className="mt-4 max-w-[75ch] text-base leading-relaxed text-ink2">{t.search.intro}</p>
 
       <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-7 max-w-[560px]">
         <label htmlFor="fighter-search" className="kicker block text-ink2">

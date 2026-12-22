@@ -75,7 +75,7 @@ export function CardCompare({ last, next }: { last: PastEvent; next: Card }) {
 
   return (
     <section className="mt-11">
-      <SectionHeading title={t.compare.title} meta={t.compare.meta(FIGHTS_SHOWN)} />
+      <SectionHeading title={t.compare.title} />
       <div className="mt-3.5 grid gap-3 desk:grid-cols-2 desk:gap-4">
         <Panel
           label={t.compare.last}
