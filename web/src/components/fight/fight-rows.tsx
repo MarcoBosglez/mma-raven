@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Lock, Medal, Percent, Scale, X, Zap } from "lucide-react";
+import { ArrowRight, Coins, Lock, Medal, Percent, Scale, X, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AuthorLine, RankBadge } from "@/components/fight/matchup";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -169,12 +169,30 @@ function FightRow({
 
   return (
     <article aria-label={`${bout.red.name} vs ${bout.blue.name}`} className="relative">
-      <div className={cn(GRID, BIG)}>
+      <div className={cn(GRID, BIG, "relative")}>
+        {kind === "flip" && (
+          // On the top edge between the two chances: the row's middle is where they meet.
+          <span className="absolute top-0 left-1/2 z-10 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 bg-ink px-1.5 py-px font-ui text-[10px] font-black tracking-[.08em] whitespace-nowrap text-bg uppercase tablet:text-[11px]">
+            <Coins size={12} aria-hidden="true" />
+            {t.kind.flip}
+          </span>
+        )}
         <span className="bg-red" />
         <Photo fighter={bout.red} side="red" won={won("red")} over={Boolean(past)} />
         <Who fighter={bout.red} side="red" won={won("red")} />
-        <Chance split={model} side="red" name={bout.red.lastName} />
-        <Chance split={model} side="blue" name={bout.blue.lastName} />
+        {right !== undefined ? (
+          // Once it's over: whether the model called it, on top of its two chances.
+          <div className="col-span-2 grid grid-cols-2 grid-rows-2">
+            <RightWrong right={right} className="col-span-2 h-auto w-auto text-[22px] tablet:text-[30px] desk:text-[34px]" />
+            <Chance split={model} side="red" name={bout.red.lastName} />
+            <Chance split={model} side="blue" name={bout.blue.lastName} />
+          </div>
+        ) : (
+          <>
+            <Chance split={model} side="red" name={bout.red.lastName} />
+            <Chance split={model} side="blue" name={bout.blue.lastName} />
+          </>
+        )}
         <Who fighter={bout.blue} side="blue" won={won("blue")} />
         <Photo fighter={bout.blue} side="blue" won={won("blue")} over={Boolean(past)} />
         <span className="bg-blue" />
@@ -194,7 +212,6 @@ function FightRow({
             </span>
           )}
           <span className="font-ui font-extrabold tracking-[.08em] text-ink uppercase">{t.weight[bout.weightClass]}</span>
-          {kind === "flip" && <span className="text-eye">· {t.kind.flip}</span>}
           {kind === "upset" && <span className="text-eye">· {t.kind.upset}</span>}
           {result && <span className="text-ink">· {result}</span>}
           {ends &&
@@ -222,7 +239,6 @@ function FightRow({
         {bout.authorPick && <AuthorLine bout={bout} past={past} />}
         {note && <span>{note}</span>}
         <span className="ml-auto flex items-center gap-2">
-          {right !== undefined && <RightWrong right={right} />}
           {bout.note && (
             <button
               ref={button}
