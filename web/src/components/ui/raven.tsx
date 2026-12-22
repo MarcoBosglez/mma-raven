@@ -1,8 +1,8 @@
-// The logo: a raven from the side, in the site's purple-to-teal gradient, with a yellow eye.
+// The logo: a white raven from the side, with a yellow eye.
 // The colors are written out because the link preview images can't read the ones in globals.css.
 // src/app/icon.svg (the favicon) is the same drawing: change both together.
-const SHEEN = ["#4656ff", "#8a5cff", "#21c7b8"];
-const DARK = "#3a3f9e"; // the tail and legs, behind the body
+const SHEEN = ["#ffffff", "#ececee", "#d4d4d8"]; // nearly flat: white with a touch of shade
+const DARK = "#8a8a93"; // the tail and legs, behind the body
 const EYE = "#ffd23f";
 const PUPIL = "#07080c";
 

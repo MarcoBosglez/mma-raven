@@ -4,24 +4,23 @@
    The raven's yellow eye is our pick and the site's own color: links, the
    active tab, focus. Blue is the betting odds and a win, red a loss. Red and
    blue also mark the two corners, always next to a name or a word. Yellow and
-   blue stay apart with color blindness. Purple is only decoration. */
+   blue stay apart with color blindness. Everything else is neutral gray, with
+   no purple and no gradients on text: they read as made by AI. */
 :root {
   color-scheme: dark;
-  --bg: #07080c;
-  --bg2: #10131b;
-  --card: #141822;
-  --card2: #1b2030;
-  --ink: #f3f4f8;
-  --ink2: #9aa0b4;
-  --ink3: #626879;
+  --bg: #0b0b0c;
+  --bg2: #111113;
+  --card: #161618;
+  --card2: #1f1f22;
+  --ink: #f4f4f5;
+  --ink2: #a1a1aa;
+  --ink3: #6b6b73;
   --line: rgba(255, 255, 255, 0.09);
   --eye: #ffd23f;
   --eye-ink: #1a1400;
   --red: #ff3b4f;
   --blue: #3d8bff;
-  --purple: #8a5cff;
-  --sheen: linear-gradient(100deg, #4656ff, #8a5cff 50%, #21c7b8);
-  --stripe: linear-gradient(90deg, var(--red) 0 25%, var(--eye) 25% 50%, var(--blue) 50% 75%, var(--purple) 75%);
+  --stripe: linear-gradient(90deg, var(--red) 0 33.3%, var(--eye) 33.3% 66.6%, var(--blue) 66.6%);
 }
 
 @theme inline {
@@ -39,7 +38,6 @@
   --color-eye-ink: var(--eye-ink);
   --color-red: var(--red);
   --color-blue: var(--blue);
-  --color-purple: var(--purple);
   --color-ink: var(--ink);
   --color-ink2: var(--ink2);
   --color-line: var(--line);
@@ -95,13 +93,6 @@
   }
 }
 
-/* The raven's gradient on text. */
-@utility text-sheen {
-  background: var(--sheen);
-  background-clip: text;
-  color: transparent;
-}
-
 @layer base {
   /* Default border color, so any border-* utility can override it. */
   *,
@@ -155,19 +146,14 @@
 }
 
 /* ─── Background ────────────────────────────────────────────────────
-   A purple glow at the top, red on the left and blue on the right, like the
-   two corners. Over it (::before) a dot grid and thin diagonal lines, and
-   (::after) faint TV scanlines at the top that fade out. */
+   Flat near-black, no glow. Over it (::before) a faint dot grid that fades
+   out down the page. */
 .poster {
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
   overflow: clip; /* not hidden: that would stop the section menu from sticking */
-  background:
-    radial-gradient(ellipse 60% 900px at 50% 0%, rgba(138, 92, 255, 0.34), transparent 65%),
-    radial-gradient(ellipse 35% 700px at 0% 420px, rgba(255, 59, 79, 0.16), transparent 70%),
-    radial-gradient(ellipse 35% 700px at 100% 420px, rgba(61, 139, 255, 0.18), transparent 70%),
-    linear-gradient(180deg, #140f24, #0a0914 1200px, #07080c);
+  background: var(--bg);
 }
 
 .poster::before {
@@ -176,22 +162,9 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image:
-    radial-gradient(rgba(255, 255, 255, 0.07) 1.1px, transparent 1.5px),
-    repeating-linear-gradient(-60deg, transparent 0 46px, rgba(138, 92, 255, 0.06) 46px 47px);
-  background-size: 18px 18px, auto;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1.1px, transparent 1.5px);
+  background-size: 18px 18px;
   mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, 0.35) 1500px, rgba(0, 0, 0, 0.35));
-}
-
-.poster::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 620px;
-  z-index: -1;
-  pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px);
-  mask-image: linear-gradient(180deg, #000, transparent);
 }
 
 /* A fight's note opening under its row. */

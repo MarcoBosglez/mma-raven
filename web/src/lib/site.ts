@@ -4,9 +4,9 @@ export const PORTFOLIO = "https://macdmrk.vercel.app";
 export const SITE_NAME = "Raven";
 
 // The site's public address, for links that have to be complete: the sitemap, link
-// previews, and which page is the original. Vercel fills in its own address. With a
-// custom domain, set NEXT_PUBLIC_SITE_URL (https://...) in the Vercel project.
-const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+// previews, and which page is the original. On Vercel it is the custom domain;
+// NEXT_PUBLIC_SITE_URL (https://...) overrides it if the domain ever changes.
+export const DOMAIN = "https://www.mmaraven.com";
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || (vercel ? `https://${vercel}` : "http://localhost:3000")
+  process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL ? DOMAIN : "http://localhost:3000")
 ).replace(/\/$/, "");

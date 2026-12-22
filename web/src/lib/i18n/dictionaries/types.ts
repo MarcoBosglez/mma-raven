@@ -33,6 +33,7 @@ export type Dictionary = {
     fight: (fight: FightLabel) => PageLabel;
     about: (trainedOn: string, testedOn: string) => PageLabel;
     search: PageLabel;
+    fighter: (f: { name: string; fights: number; next?: { opponent: string; event: string; date: string } }) => PageLabel;
   };
   nav: { label: string; nextCard: string; past: string; search: string; about: string };
   backToTop: string;
@@ -43,7 +44,7 @@ export type Dictionary = {
     rank: (n: number) => string;
     champion: string;
   };
-  kind: Record<Extract<BoutKind, "upset" | "flip" | "noPick">, string>;
+  kind: Record<Extract<BoutKind, "upset" | "flip" | "noPick">, string> & { oddsDecided: string };
   card: {
     title: string;
     overTitle: string; // once it's over
@@ -85,6 +86,13 @@ export type Dictionary = {
     author: string;
     authorModel: string; // the model on the same fights
     authorNote: (since: string) => string;
+    bettingIf: string; // said apart, so it can stand out: nobody bet this money
+    bettingTitle: (stake: number) => string;
+    bettingNote: string;
+    year: string;
+    bets: string;
+    profit: string;
+    total: string;
   };
   // The home page.
   home: {
@@ -181,6 +189,7 @@ export type Dictionary = {
     chance: (pick: string, other: string, pct: number) => string;
     chancePast: (pick: string, pct: number, right?: boolean) => string;
     close: string;
+    oddsDecided: string;
     noPick: string;
     ending: (name: string, by: string, pct: number, judges: number) => string;
     // `agrees` with the model: undefined when the model has no pick
@@ -242,6 +251,12 @@ export type Dictionary = {
     profile: string; // link to their page on ufcstats.com
     nextCard: string;
     vs: (opponent: string) => string; // a fight that hasn't happened yet
+  };
+  fighter: {
+    kicker: string;
+    next: string; // their fight on the next card
+    fights: string; // the list of their fights with a prediction
+    record: (right: number, fights: number) => string; // the model on this fighter's finished fights
   };
   notFound: { title: string; body: string };
   footer: {

@@ -7,7 +7,8 @@
    Then the model is trained again with them (not with --fight-night, so it stays the same during a card's week).
 2. Reads the next card on ufcstats.com, and the pages of fighters it hasn't read for this card yet.
 3. Reads photos, flags, rankings and odds on ufc.com.
-4. Predicts every fight from stats alone (the odds are only shown next to the pick) and writes predictions.json, plus a
+4. Predicts every fight from stats, except coin flips (within 3 points of 50%), where the betting favorite is the pick
+   (odds_decide). Writes predictions.json, plus a
    copy in web/data/cards/ that stays after the event. If nothing changed since the last run, no file is touched.
 
 Picks can change until the first fight starts, never after. The day after a card it stays on the site with its winners,
@@ -22,6 +23,7 @@ from datetime import datetime, timezone
 import joblib
 import pandas as pd
 
+from mma.data import market_p_red
 from mma.features import NEEDED_COLUMNS
 from mma.history import FIGHT_COLUMNS, load_fighters, load_fights, pre_fight_stats
 from mma.site_model import card_predicted, get_ready
@@ -133,6 +135,21 @@ def why_not(row):
     return {"reason": "missing_stats", "fighters": missing}
 
 
+# A pick within this many points of 50% is a coin flip (COIN_FLIP_MARGIN in web/src/lib/derive.ts). On those the
+# betting favorite is the pick: on 2023-2026 the model got 47% of them right and the favorite 60%, which took the
+# accuracy from 66.7% to 67.9%, and it helped in every one of the four years. The model's own chance stays as it is.
+COIN_FLIP = 0.03
+
+
+def odds_decide(pred, odds):
+    """On a coin flip with odds posted, make the betting favorite the pick and say so (odds_decided)."""
+    p = pred.get("prediction")
+    if not p or not odds or abs(p["p_red"] - 0.5) >= COIN_FLIP:
+        return pred
+    favorite = "red" if float(market_p_red(odds["red"], odds["blue"])) >= 0.5 else "blue"
+    return {**pred, "prediction": {**p, "pick": favorite, "odds_decided": True}}
+
+
 def predict(fights, bios, ids):
     """{fight_id: the prediction part of the JSON}. `ids` are the card's fights, `fights` also has the history."""
     stats = pre_fight_stats(fights, bios).set_index("fight_id").loc[ids]
@@ -242,7 +259,7 @@ def main(fight_night=False):
             **{c: corner_json(b, c, fighters, info, ufc_numbers(history, b[f"{c}_id"], event["date"]),
                               last_fights(history, ranks, fighters[b[f"{c}_id"]][0], event["date"]))
                for c, info in (("red", red), ("blue", blue))},
-            "odds": odds[b["fight_id"]], **preds[b["fight_id"]],
+            "odds": odds[b["fight_id"]], **odds_decide(preds[b["fight_id"]], odds[b["fight_id"]]),
         }))
     fights = [f for _, f in sorted(fights, key=lambda x: x[0])]
     for corner in ("red", "blue"):

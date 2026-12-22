@@ -14,7 +14,7 @@ export function pageMeta(
   path: string,
   locale: Locale,
   { title, description }: { title: string; description: string },
-  preview = "/opengraph-image",
+  preview = "/brand/card", // the logo; the home page and fight pages pass their own fight picture
 ): Metadata {
   const url = SITE_URL + inLocale(path, locale);
   const image = { url: preview, width: 1200, height: 630, alt: title };

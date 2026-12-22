@@ -40,7 +40,7 @@ The conclusion holds: stats + odds and the favorite are tied. The stats-only mod
 
 ### The website's model
 
-The site's picks come from a newer logistic regression that never sees the odds, so its opinion is its own. The odds are only there to compare: next to each pick, on past cards and on the About page. A second one splits each fighter's chance into KO, submission and decision.
+The site's picks come from a newer logistic regression that never sees the odds, so its opinion is its own. The one exception is a coin flip, a pick within 3 points of 50%: there the betting favorite is the pick, on past cards too, and the site says so on the fight. On 2023–2026 the model got 47% of those right and the favorite 60%. Otherwise the odds are only there to compare: next to each pick, on past cards and on the About page. A second one splits each fighter's chance into KO, submission and decision.
 
 | Predictor (same 1,444 fights) | Accuracy |
 |---|---|
@@ -50,12 +50,12 @@ The site's picks come from a newer logistic regression that never sees the odds,
 
 Leaving the odds out costs about 3 points. With them in, the model mostly repeats the favorite. The stats it uses are the part I keep private.
 
-The site also picks UFC debuts, which the table leaves out. There the model only has the fighter's fights outside the UFC, so it's right less often. Here the model is trained again before every card with all the fights up to then, as the weekly job does:
+The site also picks UFC debuts, which the table leaves out. There the model only has the fighter's fights outside the UFC, so it's right less often. Here the model is trained again before every card with all the fights up to then, as the weekly job does, and coin flips go to the betting favorite:
 
 | On the site, 2023–December 2026 | Fights | The website's model | Betting favorite |
 |---|---|---|---|
-| Every fight with a pick | 1,824 | **66.7%** | 69.7% |
-| Only UFC debuts | 352 | 63.6% | 69.9% |
+| Every fight with a pick | 1,824 | **67.9%** | 69.7% |
+| Only UFC debuts | 352 | 64.5% | 69.9% |
 
 ## What's in the repo
 
@@ -157,7 +157,7 @@ flowchart LR
   history -->|who won| score --> files
   stats -->|next card| read
   ufc --> read --> predict
-  ufc -.->|odds, only shown| files
+  ufc -.->|odds: shown, and they decide coin flips| files
   canon --> predict
   wiki --> predict
   history -->|earlier fights only| predict --> files

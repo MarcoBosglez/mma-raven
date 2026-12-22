@@ -1,6 +1,7 @@
 """Past cards for the website: what the model and the market picked, and who won.
 
     python -m pipeline.results --backtest    # once, or after changing the models
+    python -m pipeline.results --coin-flips  # the betting favorite as the pick on backtest coin flips, no retraining
 
 web/data/results.json has one entry per event, keyed by its ufcstats id:
   live: true   predictions published before the event (web/data/cards/), scored by the weekly job
@@ -8,6 +9,8 @@ web/data/results.json has one entry per event, keyed by its ufcstats id:
                it. That's what the weekly job does since December 2026: it trains again before every card
 Each event has its whole card. Only fights with a winner, the model's number and the market's
 number count toward the score: the site shows the rest without a right or wrong.
+A coin flip (the model within 3 points of 50%) is picked for the betting favorite and gets oddsPick. On live cards
+that comes from the published card (predict_upcoming.py); backtest cards get the same rule here, since 2026-12-22.
 On live cards, a fight can also have authorPick: the site author's own pick, published with the model's
 (author_pick in the card). It never counts toward the model's score.
 pipeline/details.py keeps what each fight's own page shows.
@@ -32,6 +35,7 @@ DATA_DIR = Path(__file__).resolve().parents[1] / "web" / "data"
 RESULTS_PATH = DATA_DIR / "results.json"
 CARDS_DIR = DATA_DIR / "cards"
 FIRST_BACKTEST_YEAR = 2023
+COIN_FLIP = 3  # points from 50, as on the site (web/src/lib/derive.ts) and in predict_upcoming.py
 
 
 def fights_and_odds(kaggle):
@@ -65,6 +69,15 @@ def past_bout(fight, p_red, market_red, debuts):
     }
 
 
+def favorite_on_coin_flips(event):
+    """A backtest card's coin flips take the betting favorite as the pick, like published cards. Changes event."""
+    for b in event["bouts"]:
+        b.pop("oddsPick", None)
+        if b["modelRed"] is not None and b["marketRed"] is not None and abs(b["modelRed"] - 50) < COIN_FLIP:
+            b["oddsPick"] = "red" if b["marketRed"] >= 50 else "blue"
+    return event
+
+
 def score_event(fights, chances, debuts, live):
     """One past event for the site, or None if no fight can be scored.
 
@@ -81,12 +94,13 @@ def score_event(fights, chances, debuts, live):
     sure = p[scored].clip(0.001, 0.999)
     loss = -np.log(np.where(won[:, None], sure, 1 - sure)).mean(axis=0)
     first = fights.iloc[0]
-    return {
+    event = {
         "eventId": first["event_id"], "event": first["event"], "date": f"{first['date']:%Y-%m-%d}",
         "live": live, "logLossModel": round(float(loss[0]), 3), "logLossMarket": round(float(loss[1]), 3),
         "bouts": [past_bout(f, *chances.get(f["fight_id"], nothing), debuts.get(f["fight_id"], []))
                   for _, f in fights.iterrows()],
     }
+    return event if live else favorite_on_coin_flips(event)
 
 
 def load_results():
@@ -131,6 +145,17 @@ def backtest():
     print(f"{len(events)} events, {sum(len(e['bouts']) for e in events)} fights -> {RESULTS_PATH}")
 
 
+def coin_flips():
+    """Applies the coin-flip rule to the backtest cards already in results.json, without training again."""
+    events = load_results()
+    for e in events:
+        if not e["live"]:
+            favorite_on_coin_flips(e)
+    decided = sum("oddsPick" in b for e in events if not e["live"] for b in e["bouts"])
+    print(f"{decided} backtest coin flips picked for the betting favorite; "
+          f"{'saved' if save_results(events) else 'nothing changed'}")
+
+
 def score_live_cards():
     """Score published cards whose event is over. Returns how many were added."""
     events = {e["eventId"]: e for e in load_results()}
@@ -162,13 +187,20 @@ def score_live_cards():
                     if card_red[b["id"]] != b["redId"]:
                         side = "blue" if side == "red" else "red"
                     b["authorPick"] = {"side": side, "confidence": picks[b["id"]]["confidence"]}
+            # coin flips the betting favorite decided: the pick's corner, turned like the author's
+            decided = {f["fight_id"]: f["prediction"]["pick"] for f in card["fights"]
+                       if f["prediction"] and f["prediction"].get("odds_decided")}
+            for b in scored["bouts"]:
+                if b["id"] in decided:
+                    side = decided[b["id"]]
+                    b["oddsPick"] = side if card_red[b["id"]] == b["redId"] else ("blue" if side == "red" else "red")
             red_ids = dict(zip(finished["fight_id"], finished["red_id"]))
             details.update({f["fight_id"]: live_details(f, red_ids[f["fight_id"]]) for f in card["fights"] if f["fight_id"] in red_ids})
             events[event_id] = scored
             added += 1
             counted = [b for b in scored["bouts"] if b["result"] in ("red", "blue")
                        and b["modelRed"] is not None and b["marketRed"] is not None]
-            right = sum((b["modelRed"] >= 50) == (b["result"] == "red") for b in counted)
+            right = sum(b.get("oddsPick", "red" if b["modelRed"] >= 50 else "blue") == b["result"] for b in counted)
             print(f"scored {card['event']}: {right} of {len(counted)} right")
     if added:
         save_details(add_last_fights(details, fights, load_fighters()))
@@ -178,6 +210,8 @@ def score_live_cards():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--backtest", action="store_true", required=True)
-    ap.parse_args()
-    backtest()
+    what = ap.add_mutually_exclusive_group(required=True)
+    what.add_argument("--backtest", action="store_true")
+    what.add_argument("--coin-flips", action="store_true")
+    a = ap.parse_args()
+    backtest() if a.backtest else coin_flips()

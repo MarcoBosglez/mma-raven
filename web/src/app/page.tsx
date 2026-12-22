@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }).slice(0, 2);
   const { event } = eventNames(nextCard);
   const card = { event, date: longDate(nextCard.date, locale), picks, more: nextCard.bouts.length - picks.length };
-  return pageMeta("/", locale, DICTIONARIES[locale].seo.home(card));
+  return pageMeta("/", locale, DICTIONARIES[locale].seo.home(card), "/opengraph-image");
 }
 
 export default async function Home() {

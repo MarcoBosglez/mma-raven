@@ -26,7 +26,7 @@ function Panel({
   return (
     <section className="min-w-0 border border-line bg-card px-4 py-[18px] desk:px-6">
       <h2 className="font-display text-[24px] leading-tight font-black uppercase italic">
-        <span className="text-sheen">{title}</span>
+        {title}
       </h2>
       <table className="mt-3 w-full table-fixed text-center">
         <thead>

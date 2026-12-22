@@ -25,6 +25,7 @@ import type { AnyBout, Bout, Fight, PastBout } from "@/lib/data";
 import { authorRight, pickedRight, readBout, readMethods, readPastBout, type Side, type Split } from "@/lib/derive";
 import { height, reach } from "@/lib/format";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { fighterHref } from "@/lib/slug";
 import { cn } from "@/lib/utils";
 
 const SIDES: Side[] = ["red", "blue"];
@@ -60,7 +61,7 @@ export function RankBadge({ fighter, over = false, side, className }: { fighter:
   );
 }
 
-// One fighter's photo with the flag in the outer top corner and their corner's color along the top. The pick has
+// One fighter's photo with the flag in the outer top corner (on phones, on top of the rank) and their corner's color along the top. The pick has
 // a yellow frame and tag; once it's over, the winner has a blue tag and the loser goes gray.
 function Portrait({ bout, side, pick, won, over }: { bout: Bout; side: Side; pick?: number; won?: boolean; over: boolean }) {
   const { t } = useLocale();
@@ -88,9 +89,14 @@ function Portrait({ bout, side, pick, won, over }: { bout: Bout; side: Side; pic
       {fighter.flag && (
         <span
           aria-hidden="true"
-          className={cn("absolute top-0 z-10 h-10 w-16 bg-center bg-no-repeat", side === "red" ? "left-0" : "right-0")}
-          // The files are 512px squares with the flag in the middle 72%, so this size makes the flag fill the box.
-          style={{ backgroundImage: `url("${fighter.flag}")`, backgroundSize: "92px" }}
+          className={cn(
+            // The files are 512px squares with the flag in the middle 72%, so these sizes make the flag fill the box.
+            "absolute z-10 h-[26px] w-10 bg-center bg-no-repeat bg-size-[58px] tablet:top-0 tablet:h-10 tablet:w-16 tablet:bg-size-[92px]",
+            // Phones: on top of the rank, so it doesn't cover the face.
+            standing(fighter, t, over) ? "max-tablet:bottom-[calc(13%+26px)]" : "max-tablet:bottom-[13%]",
+            side === "red" ? "right-0 tablet:right-auto tablet:left-0" : "left-0 tablet:left-auto tablet:right-0",
+          )}
+          style={{ backgroundImage: `url("${fighter.flag}")` }}
         />
       )}
       {tag && (
@@ -216,7 +222,7 @@ function TaleOfTape({ bout, tape, over }: { bout: Bout; tape?: Fight["tape"]; ov
   return (
     <div className="border border-line bg-card">
       <h3 className="px-3.5 py-2.5 font-display text-[22px] font-black uppercase italic">
-        <span className="text-sheen">{t.fight.tape}</span>
+        {t.fight.tape}
       </h3>
       {rows.map((row) => (
         <TapeRow key={row.label} {...row} />
@@ -337,7 +343,10 @@ export function Matchup({
       // Sized by the width of the names' row, so long names get smaller and both fit next to each other.
       style={{ fontSize: `clamp(22px, ${Math.min(17, 78 / bout[side].lastName.length).toFixed(2)}cqw, 78px)` }}
     >
-      {bout[side].lastName}
+      {/* To the fighter's page: links between pages help Google find them. */}
+      <Link href={fighterHref(bout[side].name)} className="transition-colors hover:text-eye">
+        {bout[side].lastName}
+      </Link>
     </span>
   );
 
@@ -353,7 +362,7 @@ export function Matchup({
           </p>
           <Title className="@container grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3 desk:gap-4">
             {name("red")}
-            <span className="pb-1 font-display text-[40px] font-black text-sheen italic desk:text-[54px]">VS</span>
+            <span className="pb-1 font-display text-[40px] font-black text-ink2 italic desk:text-[54px]">VS</span>
             {name("blue")}
           </Title>
           <div className="mt-4 grid grid-cols-[70px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 desk:grid-cols-[82px_minmax(0,1fr)]">

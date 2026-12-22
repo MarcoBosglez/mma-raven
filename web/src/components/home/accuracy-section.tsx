@@ -17,6 +17,7 @@ import {
   scoreCard,
   summarize,
 } from "@/lib/derive";
+import { money, STAKE } from "@/lib/betting";
 import { dateWithYear, shortDate, thousands } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -174,7 +175,7 @@ function Calibration({ bands }: { bands: Accuracy["bands"] }) {
                   >
                     <i
                       className="block h-full"
-                      style={{ width: `${pct}%`, background: "var(--sheen)" }}
+                      style={{ width: `${pct}%`, background: "var(--eye)" }}
                     />
                   </i>
                   <span className="sr-only">{pct.toFixed(0)}%</span>
@@ -197,6 +198,48 @@ function Calibration({ bands }: { bands: Accuracy["bands"] }) {
   );
 }
 
+// What $10 on every pick would have made each year, worked out after the fact. "If" stands out: nobody bet it.
+function Betting({ years }: { years: Accuracy["betting"] }) {
+  const { t } = useLocale();
+  const all = years.reduce((sum, y) => ({ bets: sum.bets + y.bets, profit: sum.profit + y.profit }), { bets: 0, profit: 0 });
+  const tone = (n: number) => (n < 0 ? "text-red" : "text-blue");
+  const cell = "px-2 py-1.5 text-right font-mono text-[13px]";
+  return (
+    <div className="mt-3.5 grid gap-x-10 border border-line bg-card px-[18px] py-4 desk:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
+      <h3 className="font-display text-[22px] leading-tight font-black uppercase italic desk:col-span-2">
+        <em className="text-eye underline decoration-2 underline-offset-4">{t.accuracy.bettingIf}</em> {t.accuracy.bettingTitle(STAKE)}
+      </h3>
+      <table className="mt-2 w-full text-left">
+        <thead>
+          <tr className="kicker text-ink2">
+            <th scope="col" className="py-1.5 pr-2 font-[inherit]">{t.accuracy.year}</th>
+            <th scope="col" className="px-2 py-1.5 text-right font-[inherit]">{t.accuracy.bets}</th>
+            <th scope="col" className="px-2 py-1.5 text-right font-[inherit]">{t.accuracy.right}</th>
+            <th scope="col" className="py-1.5 pl-2 text-right font-[inherit]">{t.accuracy.profit}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {years.map((y) => (
+            <tr key={y.year} className="border-t border-line">
+              <th scope="row" className="py-1.5 pr-2 font-ui text-base font-extrabold">{y.year}</th>
+              <td className={cell}>{thousands(y.bets)}</td>
+              <td className={cell}>{((y.right / y.bets) * 100).toFixed(1)}%</td>
+              <td className={cn(cell, "pr-0 font-ui text-base font-extrabold", tone(y.profit))}>{money(y.profit)}</td>
+            </tr>
+          ))}
+          <tr className="border-t-2 border-line">
+            <th scope="row" className="py-1.5 pr-2 font-ui text-base font-extrabold">{t.accuracy.total}</th>
+            <td className={cell}>{thousands(all.bets)}</td>
+            <td className={cell} />
+            <td className={cn(cell, "pr-0 font-ui text-base font-extrabold", tone(all.profit))}>{money(all.profit)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="mt-2 text-[13.5px] leading-normal text-ink2 desk:mt-4 desk:max-w-[420px]">{t.accuracy.bettingNote}</p>
+    </div>
+  );
+}
+
 // The band across the page with how we've done: the last card, then the accuracy over every card.
 export function TrackRecord({
   accuracy,
@@ -211,7 +254,7 @@ export function TrackRecord({
   const favorites = accuracy.cards.reduce((sum, c) => sum + c.market, 0);
 
   return (
-    <div className="relative mx-[calc(50%-50vw)] mt-14 border-y border-line bg-linear-to-b from-[color-mix(in_srgb,var(--purple)_9%,var(--bg2))] to-bg2">
+    <div className="relative mx-[calc(50%-50vw)] mt-14 border-y border-line bg-bg2">
       <i
         aria-hidden="true"
         className="absolute inset-x-0 -top-[5px] h-[5px]"
@@ -332,6 +375,8 @@ export function TrackRecord({
               </dl>
             </div>
           </div>
+
+          {accuracy.betting.length > 0 && <Betting years={accuracy.betting} />}
 
           <ButtonLink href="/past" className="mt-5">
             {t.accuracy.seeCards}

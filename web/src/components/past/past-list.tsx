@@ -15,7 +15,7 @@ function EventRow({ event }: { event: PastEventRow }) {
   return (
     <Link
       href={`/past/${event.id}`}
-      className="grid grid-cols-[auto_1fr_18px] items-center gap-x-6 gap-y-2.5 border border-l-[6px] border-line border-l-purple/60 bg-card px-4 py-3.5 transition-colors hover:border-l-eye hover:bg-card2 tablet:grid-cols-[112px_minmax(0,1fr)_auto_18px] tablet:gap-x-5 desk:px-[22px]"
+      className="grid grid-cols-[auto_1fr_18px] items-center gap-x-6 gap-y-2.5 border border-l-[6px] border-line border-l-ink3 bg-card px-4 py-3.5 transition-colors hover:border-l-eye hover:bg-card2 tablet:grid-cols-[112px_minmax(0,1fr)_auto_18px] tablet:gap-x-5 desk:px-[22px]"
     >
       <span className="col-span-3 flex items-baseline justify-between gap-3 tablet:col-span-1 tablet:block">
         <span className="kicker block text-ink2">{weekdayDate(event.date, locale).replace(",", "")}</span>

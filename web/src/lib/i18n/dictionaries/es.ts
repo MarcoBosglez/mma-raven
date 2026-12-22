@@ -38,6 +38,12 @@ export const es: Dictionary = {
       description:
         "Encuentra las peleas de UFC de un peleador en Raven: todas las carteleras desde enero de 2026 y la próxima, con la predicción del modelo, el resultado y un enlace a su perfil en UFC Stats.",
     },
+    fighter: ({ name, fights, next }) => ({
+      title: `${name}: próxima pelea, predicción y elecciones de UFC`,
+      description: next
+        ? `${name} vs ${next.opponent} en ${next.event}, ${next.date}: la elección de mi modelo y sus probabilidades, y las demás peleas de UFC de ${name} con predicción.`
+        : `${fights === 1 ? "La pelea" : `Las ${fights} peleas`} de UFC de ${name} con predicción: la elección de mi modelo, el resultado y si acertó.`,
+    }),
   },
   nav: { label: "Principal", nextCard: "Próxima", past: "Pasadas", search: "Buscar", about: "Acerca de" },
   backToTop: "Volver arriba",
@@ -48,7 +54,7 @@ export const es: Dictionary = {
     body: "Son predicciones de machine learning de un estudiante, sin enlaces ni consejos para apostar.",
   },
   common: { rank: (n) => `#${n}`, champion: "Campeón" },
-  kind: { upset: "Sorpresa", flip: "Moneda al aire", noPick: "Sin predicción" },
+  kind: { upset: "Sorpresa", flip: "Moneda al aire", noPick: "Sin predicción", oddsDecided: "Decidió la casa de apuestas" },
   card: {
     title: "Predicciones UFC: próxima cartelera",
     overTitle: "Resultados UFC: esta cartelera",
@@ -105,6 +111,14 @@ export const es: Dictionary = {
     authorModel: "Mi modelo, mismas peleas",
     authorNote: (since) =>
       `Mis propias elecciones nunca cambian las de mi modelo. Aquí cuentan las peleas terminadas en las que mi modelo y yo elegimos a alguien, desde el ${since}.`,
+    bettingIf: "Si",
+    bettingTitle: (stake) => `hubiera apostado $${stake} en cada elección`,
+    bettingNote:
+      "Calculado después de cada evento, con los momios antes de la pelea, menos cerca de 4.5% que se quedan las casas de apuestas. No apuesto en estas elecciones.",
+    year: "Año",
+    bets: "Apuestas",
+    profit: "Ganancia",
+    total: "Total",
   },
   home: {
     sections: "En esta página",
@@ -241,6 +255,7 @@ export const es: Dictionary = {
     chancePast: (pick, pct, right) =>
       `El modelo le daba ${pct}% a ${pick}${right === undefined ? "." : right ? ", así que acertó." : ", así que falló."}`,
     close: "Es casi una moneda al aire.",
+    oddsDecided: "Está a menos de 3 puntos del 50/50, así que la elección es el favorito de los momios.",
     noPick: "El modelo no tiene predicción para esta pelea: uno de los dos no tiene peleas anteriores registradas.",
     ending: (name, by, pct, judges) =>
       `Final más probable: ${name} por ${by}, ${pct}%. Probabilidad de llegar a los jueces: ${judges}%.`,
@@ -272,7 +287,7 @@ export const es: Dictionary = {
     why: "Empezó como un proyecto para mi clase de ciencia de datos en DigiPen, con una pregunta: ¿qué tan predecible es el MMA? Junté todas las peleas de la UFC desde el primer evento en 1993, entrené un modelo con miles de ellas y puse aquí sus elecciones junto a lo que dicen los momios.",
     weekly: "Cada semana el sitio lee los resultados nuevos, revisa cómo le fue en la última cartelera y predice la siguiente. El fin de semana de las peleas, las elecciones se actualizan una última vez antes de la primera pelea, y después ya no cambian.",
     honest: (fights, model, market) =>
-      `El modelo nunca ve los momios, así que sus elecciones son propias. Los favoritos de las apuestas siguen adelante: en ${fights} peleas que el modelo no había visto, acertó el ${model} y los favoritos ganaron el ${market}. Las carteleras marcadas como "simulación" se calificaron después de las peleas, cada una con un modelo que solo conocía las peleas anteriores. Desde enero de 2027, las predicciones se publican antes de las peleas.`,
+      `El modelo nunca ve los momios, así que sus elecciones son propias, salvo cuando es moneda al aire: si está a menos de 3 puntos del 50/50, la elección es el favorito de los momios. Los favoritos de las apuestas siguen adelante: en ${fights} peleas que el modelo no había visto, acertó el ${model} y los favoritos ganaron el ${market}. Las carteleras marcadas como "simulación" se calificaron después de las peleas, cada una con un modelo que solo conocía las peleas anteriores. Desde enero de 2027, las predicciones se publican antes de las peleas.`,
     luck: (favoritesLost) =>
       `Además, las MMA son muy impredecibles y la suerte influye mucho. Un golpe, un corte o una decisión cerrada de los jueces puede cambiar una pelea, y ninguna estadística lo puede ver venir. En esas mismas peleas, hasta los favoritos de las apuestas perdieron el ${favoritesLost} de las veces, así que el modelo también va a fallar muchas.`,
     portfolio: "Mi portafolio",
@@ -335,6 +350,12 @@ export const es: Dictionary = {
     profile: "Perfil en UFC Stats",
     nextCard: "Próxima cartelera",
     vs: (opponent) => `vs ${opponent}`,
+  },
+  fighter: {
+    kicker: "Peleador de UFC",
+    next: "Próxima pelea",
+    fights: "Peleas con predicción",
+    record: (right, fights) => `Mi modelo acertó ${right} de ${fights} de estas peleas.`,
   },
   notFound: {
     title: "Página no encontrada",

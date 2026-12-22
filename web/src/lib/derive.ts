@@ -23,11 +23,17 @@ export function toSplit(redPct: number): Split {
   return { red, blue, side, pct: side === "red" ? red : blue };
 }
 
+// The model's split, with the pick on the betting favorite's side when the odds decided a coin flip.
+export function pickOf(redPct: number, oddsPick?: Side): Split {
+  const split = toSplit(redPct);
+  return oddsPick ? { ...split, side: oddsPick, pct: split[oddsPick] } : split;
+}
+
 export const isCoinFlip = (bout: Pick<Bout, "modelRed">) =>
   bout.modelRed !== undefined && Math.abs(bout.modelRed - 50) < COIN_FLIP_MARGIN;
 
-export function readBout(bout: Pick<Bout, "modelRed" | "marketRed">) {
-  const model = bout.modelRed === undefined ? null : toSplit(bout.modelRed);
+export function readBout(bout: Pick<Bout, "modelRed" | "marketRed" | "oddsPick">) {
+  const model = bout.modelRed === undefined ? null : pickOf(bout.modelRed, bout.oddsPick);
   const market = bout.marketRed === undefined ? null : toSplit(bout.marketRed);
 
   let kind: BoutKind = "agree";

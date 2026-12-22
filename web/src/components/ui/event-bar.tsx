@@ -23,7 +23,7 @@ export function EventBar({
     <div className="mt-7">
       <section
         aria-label={series ? `${series}: ${title}` : title}
-        className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border border-l-[6px] border-line border-l-eye bg-linear-to-r from-[color-mix(in_srgb,var(--purple)_22%,var(--card))] to-card to-60% px-5 py-5 desk:px-[26px] desk:[clip-path:polygon(0_0,100%_0,calc(100%-18px)_100%,0_100%)]"
+        className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border border-l-[6px] border-line border-l-eye bg-card px-5 py-5 desk:px-[26px] desk:[clip-path:polygon(0_0,100%_0,calc(100%-18px)_100%,0_100%)]"
       >
         <div className="min-w-0">
           {series && <p className="kicker text-eye">{series}</p>}

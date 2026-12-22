@@ -37,7 +37,8 @@ function summarize({ bout, past }: Fight, t: Dictionary) {
         ? t.fight.chancePast(pick, model.pct, winner ? winner === model.side : undefined)
         : t.fight.chance(pick, bout[otherSide(model.side)].name, model.pct),
     );
-    if (isCoinFlip(bout)) out.push(t.fight.close);
+    if (bout.oddsPick) out.push(t.fight.oddsDecided);
+    else if (isCoinFlip(bout)) out.push(t.fight.close);
   } else {
     out.push(t.fight.noPick);
   }

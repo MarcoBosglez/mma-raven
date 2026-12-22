@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Coins, Lock, Medal, Percent, Scale, X, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { AuthorLine, RankBadge } from "@/components/fight/matchup";
+import { AuthorLine, RankBadge, standing } from "@/components/fight/matchup";
 import { useLocale } from "@/components/providers/locale-provider";
 import { EditorsNote } from "@/components/ui/editors-note";
 import { FighterPhoto } from "@/components/ui/fighter-photo";
@@ -61,9 +61,12 @@ function Who({ fighter, side, won, small = false }: { fighter: AnyBout[Side]; si
   );
 }
 
-// The photo with the flag in the outer top corner and the rank in the inner bottom one. The winner's crown floats
-// just above it, in the gap between the rows.
+// The photo with the flag in the outer top corner and the rank in the inner bottom one. On phones the photo is too
+// small for that, so the flag sits on top of the rank instead of over the face. The winner's crown floats just
+// above it, in the gap between the rows.
 function Photo({ fighter, side, won, over }: { fighter: AnyBout[Side]; side: Side; won?: boolean; over?: boolean }) {
+  const { t } = useLocale();
+  const ranked = Boolean(standing(fighter, t, over));
   return (
     <span className={cn("relative", won ? "bg-blue/55" : "bg-card2")}>
       <span className={cn("absolute inset-0 overflow-hidden", won === false && "opacity-60 grayscale")}>
@@ -74,8 +77,12 @@ function Photo({ fighter, side, won, over }: { fighter: AnyBout[Side]; side: Sid
       {fighter.flag && (
         <i
           aria-hidden="true"
-          className={cn("absolute top-0 z-10 h-[21px] w-8 bg-center bg-no-repeat", side === "red" ? "left-0" : "right-0")}
-          style={{ backgroundImage: `url("${fighter.flag}")`, backgroundSize: "46px" }}
+          className={cn(
+            "absolute z-10 h-[13px] w-5 bg-center bg-no-repeat bg-size-[29px] tablet:top-0 tablet:h-[21px] tablet:w-8 tablet:bg-size-[46px]",
+            ranked ? "max-tablet:bottom-[15px]" : "max-tablet:bottom-0",
+            side === "red" ? "right-0 tablet:right-auto tablet:left-0" : "left-0 tablet:left-auto tablet:right-0",
+          )}
+          style={{ backgroundImage: `url("${fighter.flag}")` }}
         />
       )}
     </span>
@@ -174,7 +181,7 @@ function FightRow({
           // On the top edge between the two chances: the row's middle is where they meet.
           <span className="absolute top-0 left-1/2 z-10 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 bg-ink px-1.5 py-px font-ui text-[10px] font-black tracking-[.08em] whitespace-nowrap text-bg uppercase tablet:text-[11px]">
             <Coins size={12} aria-hidden="true" />
-            {t.kind.flip}
+            {bout.oddsPick ? t.kind.oddsDecided : t.kind.flip}
           </span>
         )}
         <span className="bg-red" />

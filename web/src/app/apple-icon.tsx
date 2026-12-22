@@ -5,7 +5,7 @@ import { Raven } from "@/components/ui/raven";
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
-const BG = "#140f24";
+const BG = "#0b0b0c";
 
 export default function Icon() {
   return new ImageResponse(

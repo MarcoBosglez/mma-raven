@@ -9,7 +9,8 @@ import { ButtonLink } from "@/components/ui/button";
 import { PageTitle } from "@/components/ui/heading";
 import { RightWrong } from "@/components/ui/win-loss";
 import type { SearchFight, SearchFighter, SearchIndex } from "@/lib/data";
-import { toSplit } from "@/lib/derive";
+import { pickOf } from "@/lib/derive";
+import { fighterHref } from "@/lib/slug";
 import { dateWithYear } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -65,11 +66,11 @@ function Marked({ name, typed }: { name: string; typed: string[] }) {
   );
 }
 
-function FightRow({ fight, me, index }: { fight: SearchFight; me: string; index: SearchIndex }) {
+export function FightRow({ fight, me, index }: { fight: SearchFight; me: string; index: SearchIndex }) {
   const { t, locale } = useLocale();
   const side = fight.red === me ? "red" : "blue";
   const them = index.fighters[side === "red" ? fight.blue : fight.red];
-  const pick = fight.modelRed === undefined ? null : toSplit(fight.modelRed);
+  const pick = fight.modelRed === undefined ? null : pickOf(fight.modelRed, fight.oddsPick);
   const picked = pick && index.fighters[pick.side === "red" ? fight.red : fight.blue];
   const winner = fight.result === "red" || fight.result === "blue" ? fight.result : null;
   const outcome = !fight.result
@@ -133,12 +134,14 @@ function FighterGroup({ id, fighter, fights, typed, index }: {
 }) {
   const { t } = useLocale();
   return (
-    <section className="overflow-hidden border border-line border-t-[4px] border-t-purple/70 bg-card">
+    <section className="overflow-hidden border border-line border-t-[4px] border-t-ink3 bg-card">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3.5 desk:px-[22px]">
         <Avatar fighter={fighter} className="size-14" />
         <div className="min-w-0 flex-[1_1_200px]">
           <h2 className="font-display text-[28px] leading-tight font-black uppercase italic">
-            <Marked name={fighter.name} typed={typed} />
+            <Link href={fighterHref(fighter.name)} className="hover:text-eye">
+              <Marked name={fighter.name} typed={typed} />
+            </Link>
           </h2>
           <p className="text-xs text-ink2">{t.search.fights(fights.length)}</p>
         </div>

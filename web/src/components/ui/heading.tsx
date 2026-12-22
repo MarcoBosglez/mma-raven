@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// A section's title: big leaning capitals with a yellow icon, and the four-color stripe under them.
+// A section's title: big leaning capitals with a yellow icon, and the three-color stripe under them (red, yellow, blue).
 export function Heading({
   icon: Icon,
   id,

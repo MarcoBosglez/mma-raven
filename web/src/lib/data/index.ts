@@ -2,6 +2,8 @@
 // shapes the components use. Only import values from here in server
 // components: results.json holds every card since 2023.
 import { notes } from "@/data/notes";
+import { BOOK_CUT, STAKE } from "@/lib/betting";
+import { toSlug } from "@/lib/slug";
 import { lastName, pickedRight, readPastBout, scoreAuthor, scoreCard } from "@/lib/derive";
 import detailsFile from "../../../data/details.json";
 import fighters from "../../../data/fighters.json";
@@ -16,6 +18,7 @@ import type {
   Card,
   Fight,
   Fighter,
+  FighterProfile,
   LastFight,
   MethodChances,
   Note,
@@ -28,6 +31,7 @@ import type {
   SearchIndex,
   Season,
   Band,
+  BettingYear,
   Tape,
   VersusOdds,
   WeightClass,
@@ -87,20 +91,12 @@ type RawFight = {
   red: RawFighter;
   blue: RawFighter;
   odds: { red: number; blue: number } | null;
-  prediction: { p_red: number } | null;
+  prediction: { p_red: number; pick: "red" | "blue"; odds_decided?: boolean } | null;
   win_methods?: RawMethods;
   debuts: string[];
   author_pick?: AuthorPick;
 };
 
-// "UFC 335: Oliveira vs. Lopes" -> "ufc-335-oliveira-vs-lopes"
-const toSlug = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
 
 // With the date, because some pairs fight twice in a year.
 const fightSlug = (red: string, blue: string, date: string) => toSlug(`${red} vs ${blue} ${date}`);
@@ -202,6 +198,7 @@ function toBout(raw: RawFight, i: number): Bout {
     methods: toMethods(raw.win_methods) ?? undefined,
     debuts: [red, blue].filter((f) => raw.debuts.includes(f.name)).map((f) => f.lastName),
     note: noteFor(raw.red.name, raw.blue.name, predictions.date),
+    oddsPick: raw.prediction?.odds_decided ? raw.prediction.pick : undefined,
     authorPick: raw.author_pick,
   };
 }
@@ -279,9 +276,9 @@ function resultsFor(bouts: Bout[], event: PastEvent): Card["results"] {
     event.bouts.flatMap((past) => {
       const bout = bouts.find((b) => b.id === past.id);
       if (!bout) return [];
-      const { red, blue, modelRed, marketRed, authorPick } = bout;
+      const { red, blue, modelRed, marketRed, oddsPick, authorPick } = bout;
       const result = red.name === past.red.name ? past.result : SWITCHED[past.result];
-      return [[past.id, { ...past, red, blue, modelRed, marketRed, authorPick, result }]];
+      return [[past.id, { ...past, red, blue, modelRed, marketRed, oddsPick, authorPick, result }]];
     }),
   );
 }
@@ -335,9 +332,9 @@ function withDetails(bout: PastBout, date: string): PastBout {
 }
 
 // A row in "More fights on this card". Only what it shows, so the pages stay small.
-const toRow = ({ id, slug, weightClass, modelRed, marketRed, red, blue }: Bout | PastBout) => {
+const toRow = ({ id, slug, weightClass, modelRed, marketRed, oddsPick, red, blue }: Bout | PastBout) => {
   const person = ({ name, lastName, photo }: PastFighter) => ({ name, lastName, photo });
-  return { id, slug, weightClass, modelRed, marketRed, red: person(red), blue: person(blue) };
+  return { id, slug, weightClass, modelRed, marketRed, oddsPick, red: person(red), blue: person(blue) };
 };
 
 const nextFight = (bout: Bout, i: number): Fight => ({
@@ -406,6 +403,7 @@ function searchIndex(): SearchIndex {
       red: keep(raw.red.fighter_id, b.red.name, b.red.photo),
       blue: keep(raw.blue.fighter_id, b.blue.name, b.blue.photo),
       modelRed: b.modelRed,
+      oddsPick: b.oddsPick,
     };
   });
   const past = (results.events as RawPastEvent[])
@@ -421,6 +419,7 @@ function searchIndex(): SearchIndex {
           red: keep(b.redId, b.red),
           blue: keep(b.blueId, b.blue),
           modelRed: b.modelRed ?? undefined,
+          oddsPick: b.oddsPick,
           result: b.result,
         }),
       ),
@@ -429,6 +428,37 @@ function searchIndex(): SearchIndex {
 }
 
 export const search = searchIndex();
+
+// Fighter pages, by name (lib/slug.ts). Namesakes share a page, each with their own fights.
+const fightersBySlug = new Map<string, string[]>();
+for (const [id, { name }] of Object.entries(search.fighters)) {
+  const slug = toSlug(name);
+  fightersBySlug.set(slug, [...(fightersBySlug.get(slug) ?? []), id]);
+}
+
+export function getFighter(slug: string): FighterProfile | undefined {
+  const ids = fightersBySlug.get(slug);
+  if (!ids) return undefined;
+  const people = ids.map((id) => {
+    const { name } = search.fighters[id];
+    const fights = search.fights.filter((f) => f.red === id || f.blue === id); // the next card first, then newest
+    return { id, fighter: { ...toPastFighter(id, name), ...search.fighters[id] }, fights };
+  });
+  // Only the opponents these rows need, so the page stays small.
+  const opponents = new Set(people.flatMap((p) => p.fights.flatMap((f) => [f.red, f.blue])));
+  return {
+    slug,
+    name: people[0].fighter.name,
+    people,
+    fighters: Object.fromEntries([...opponents].map((id) => [id, search.fighters[id]])),
+  };
+}
+
+// Every fighter page, for the sitemap: changed with their newest fight.
+export const fighterPages = [...fightersBySlug].map(([slug, ids]) => ({
+  slug,
+  updated: search.fights.find((f) => ids.includes(f.red) || ids.includes(f.blue))?.date,
+}));
 
 // Every fight with a page, for the sitemap.
 export const fightPages = [
@@ -468,6 +498,26 @@ function versusOdds(): VersusOdds {
   };
 }
 
+// What $10 on every pick would have made, a year at a time (STAKE and BOOK_CUT in lib/betting.ts).
+function betting(): BettingYear[] {
+  const years = new Map<string, BettingYear>();
+  for (const event of events) {
+    const year = event.date.slice(0, 4);
+    for (const bout of event.bouts) {
+      const { model, winner, scored } = readPastBout(bout);
+      if (!scored || !model || bout.marketRed === undefined) continue;
+      const chance = (model.side === "red" ? bout.marketRed : 100 - bout.marketRed) / 100;
+      const won = model.side === winner;
+      const row = years.get(year) ?? { year, bets: 0, right: 0, profit: 0 };
+      row.bets += 1;
+      row.right += won ? 1 : 0;
+      row.profit += won ? STAKE / (chance * BOOK_CUT) - STAKE : -STAKE;
+      years.set(year, row);
+    }
+  }
+  return [...years.values()].map((row) => ({ ...row, profit: Math.round(row.profit) }));
+}
+
 export const accuracy: Accuracy = {
   cards: events.slice(-CHART_CARDS).map(toPoint),
   seasons: [...new Set(events.map((e) => e.date.slice(0, 4)))].map(toSeason),
@@ -479,6 +529,7 @@ export const accuracy: Accuracy = {
     ...scoreAuthor(events.flatMap((e) => e.bouts)),
     since: events.find((e) => e.bouts.some((b) => b.authorPick))?.date,
   },
+  betting: betting(),
 };
 
 export const numbers: Numbers = numbersFile;

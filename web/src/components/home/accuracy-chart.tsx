@@ -104,20 +104,13 @@ export function AccuracyChart({ points }: { points: AccuracyRow[] }) {
           />
         )}
         <>
-          {/* The raven's gradient along the line, and a yellow arrowhead with the latest number at its end. */}
-          <defs>
-            <linearGradient id="accuracy-sheen" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#4656ff" />
-              <stop offset=".5" stopColor="#8a5cff" />
-              <stop offset="1" stopColor="#21c7b8" />
-            </linearGradient>
-          </defs>
+          {/* The line in yellow, the model's color, and a yellow arrowhead with the latest number at its end. */}
           <polyline
             points={points
               .map((p, i) => `${x(i).toFixed(1)},${y(p.running).toFixed(1)}`)
               .join(" ")}
             fill="none"
-            stroke="url(#accuracy-sheen)"
+            stroke="var(--eye)"
             strokeWidth="4"
             strokeLinejoin="miter"
           />

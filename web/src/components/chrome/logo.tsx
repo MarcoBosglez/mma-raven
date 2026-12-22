@@ -5,7 +5,7 @@ import { SITE_NAME } from "@/lib/site";
 export function Logo() {
   return (
     <span className="inline-flex items-center gap-2">
-      <Raven size={46} id="logo" blink className="flex-none drop-shadow-[0_2px_10px_rgba(138,92,255,.45)]" />
+      <Raven size={46} id="logo" blink className="flex-none" />
       <span className="font-display text-[32px] leading-none font-black tracking-[.02em] text-ink uppercase italic">
         {SITE_NAME}
       </span>

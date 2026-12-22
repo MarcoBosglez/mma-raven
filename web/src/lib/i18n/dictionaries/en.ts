@@ -36,6 +36,12 @@ export const en: Dictionary = {
       description:
         "Find a fighter's UFC fights on Raven: every card since January 2026 and the next one, with the model's pick, the result and a link to the fighter's UFC Stats profile.",
     },
+    fighter: ({ name, fights, next }) => ({
+      title: `${name} Next Fight Prediction & UFC Picks`,
+      description: next
+        ? `${name} vs ${next.opponent} at ${next.event}, ${next.date}: my model's pick and chances, and ${name}'s other UFC fights with a prediction.`
+        : `${name}'s ${fights} UFC ${fights === 1 ? "fight" : "fights"} with a prediction: my model's pick, the result and whether the pick was right.`,
+    }),
   },
   nav: { label: "Main", nextCard: "Next card", past: "Past cards", search: "Search", about: "About" },
   backToTop: "Back to top",
@@ -46,7 +52,7 @@ export const en: Dictionary = {
     body: "These are a student's machine-learning predictions, with no betting links or tips.",
   },
   common: { rank: (n) => `#${n}`, champion: "Champion" },
-  kind: { upset: "Upset pick", flip: "Coin flip", noPick: "No pick" },
+  kind: { upset: "Upset pick", flip: "Coin flip", noPick: "No pick", oddsDecided: "Odds decided" },
   card: {
     title: "UFC picks: next card",
     overTitle: "UFC results: this card",
@@ -103,6 +109,14 @@ export const en: Dictionary = {
     authorModel: "My model, same fights",
     authorNote: (since) =>
       `My own picks never change my model's. This counts the finished fights where my model and I both made a pick, since ${since}.`,
+    bettingIf: "If",
+    bettingTitle: (stake) => `I had bet $${stake} on every pick`,
+    bettingNote:
+      "Worked out after each card, at the betting odds before the fight, minus about 4.5% that sportsbooks keep. I don't bet on these picks.",
+    year: "Year",
+    bets: "Bets",
+    profit: "Profit",
+    total: "Total",
   },
   home: {
     sections: "On this page",
@@ -239,6 +253,7 @@ export const en: Dictionary = {
     chancePast: (pick, pct, right) =>
       `The model had ${pick} at ${pct}%${right === undefined ? "." : right ? ", so it got this one right." : ", so it got this one wrong."}`,
     close: "That's close to a coin flip.",
+    oddsDecided: "It's within 3 points of 50/50, so the pick is the betting favorite.",
     noPick: "The model has no pick for this one: one of the two has no earlier fights on record.",
     ending: (name, by, pct, judges) =>
       `Likeliest ending: ${name} by ${by}, ${pct}%. Chance of going to the judges: ${judges}%.`,
@@ -270,7 +285,7 @@ export const en: Dictionary = {
     why: "It started as a project for my data science class at DigiPen, with one question: how predictable is MMA, really? I collected every UFC fight since the first event in 1993, trained a model on thousands of them, and put its picks here next to what the betting odds say.",
     weekly: "Every week the site reads the new results, checks how the last card went and predicts the next one. On fight weekend the picks get one last update before the first fight, and never change after that.",
     honest: (fights, model, market) =>
-      `The model never looks at the odds, so its picks are its own. The betting favorites are still ahead: on ${fights} fights the model hadn't seen, it got ${model} right and the favorites won ${market}. Cards marked "backtest" were scored after the fact, each one by a model that only knew the fights before it. From January 2027 on, the picks go up before the fights.`,
+      `The model never looks at the odds, so its picks are its own, except on a coin flip: when it's within 3 points of 50/50, the pick is the betting favorite. The betting favorites are still ahead: on ${fights} fights the model hadn't seen, it got ${model} right and the favorites won ${market}. Cards marked "backtest" were scored after the fact, each one by a model that only knew the fights before it. From January 2027 on, the picks go up before the fights.`,
     luck: (favoritesLost) =>
       `MMA is also very unpredictable, and luck plays a big part. One punch, a cut or a close decision from the judges can change a fight, and no stat can see that coming. On those same fights, even the betting favorites lost ${favoritesLost} of the time, so expect the model to get a lot of fights wrong.`,
     portfolio: "My portfolio",
@@ -331,6 +346,12 @@ export const en: Dictionary = {
     profile: "UFC Stats profile",
     nextCard: "Next card",
     vs: (opponent) => `vs ${opponent}`,
+  },
+  fighter: {
+    kicker: "UFC fighter",
+    next: "Next fight",
+    fights: "Fights with a prediction",
+    record: (right, fights) => `My model got ${right} of ${fights} of these fights right.`,
   },
   notFound: {
     title: "Page not found",

@@ -76,6 +76,7 @@ export type Bout = {
   // Each corner's three add up to the model's chance for it.
   methods?: { red: MethodChances; blue: MethodChances };
   note?: Note;
+  oddsPick?: "red" | "blue"; // a coin flip where the betting favorite is the pick (from January 2027)
   authorPick?: AuthorPick;
 };
 
@@ -114,6 +115,7 @@ export type PastBout = {
   debuts: string[];
   rounds?: number; // scheduled. Only on the event's own page, like lastFights and note
   note?: Note;
+  oddsPick?: "red" | "blue"; // a coin flip where the betting favorite is the pick (from January 2027)
   authorPick?: AuthorPick; // only on cards picked here before they happened
   method: Method;
   round: number; // the one it ended in
@@ -157,7 +159,7 @@ export type Fight = {
   tape: { red: Tape; blue: Tape };
   event: { series?: string; title: string; date: string; location?: string; href: string };
   past?: { bout: PastBout; live: boolean }; // once it's over
-  others: (Pick<Bout, "id" | "slug" | "weightClass" | "modelRed" | "marketRed"> & {
+  others: (Pick<Bout, "id" | "slug" | "weightClass" | "modelRed" | "marketRed" | "oddsPick"> & {
     red: PastFighter;
     blue: PastFighter;
     right?: boolean; // once somebody won: whether the model called it
@@ -204,7 +206,11 @@ export type Accuracy = {
   versus: VersusOdds;
   backtest: boolean; // some of these numbers come from the backtest
   author: AuthorScore;
+  betting: BettingYear[]; // oldest first
 };
+
+// $10 on every pick of one year at the betting odds before each fight. Nobody bet it: it's worked out after.
+export type BettingYear = { year: string; bets: number; right: number; profit: number };
 
 // The author's picks on finished fights that both he and the model picked: how many each got right.
 export type AuthorScore = { right: number; model: number; fights: number; since?: string }; // since: first card
@@ -230,7 +236,16 @@ export type SearchFight = {
   red: string; // ufcstats ids, in SearchIndex.fighters
   blue: string;
   modelRed?: number;
+  oddsPick?: "red" | "blue"; // a coin flip where the betting favorite is the pick (from January 2027)
   result?: Outcome; // missing until it's fought
 };
 
 export type SearchIndex = { fighters: Record<string, SearchFighter>; fights: SearchFight[] };
+
+// One fighter's page. `people` has more than one only when fighters share a name.
+export type FighterProfile = {
+  slug: string;
+  name: string;
+  people: { id: string; fighter: PastFighter; fights: SearchFight[] }[];
+  fighters: SearchIndex["fighters"]; // the opponents in those fights
+};
