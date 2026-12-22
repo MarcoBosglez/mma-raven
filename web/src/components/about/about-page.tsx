@@ -2,7 +2,9 @@
 
 import { VersusOdds } from "@/components/about/versus-odds";
 import { useLocale } from "@/components/providers/locale-provider";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { Cog } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
+import { Heading, PageTitle } from "@/components/ui/heading";
 import type { Accuracy, Numbers } from "@/lib/data";
 import { thousands } from "@/lib/format";
 import { GITHUB, PORTFOLIO } from "@/lib/site";
@@ -23,8 +25,8 @@ export function AboutPage({ numbers, accuracy }: { numbers: Numbers; accuracy: P
     <main className="pt-10">
       <div className="grid gap-8 desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desk:gap-12">
         <div>
-          <h1 className="font-display text-[clamp(44px,9vw,84px)] leading-[.95] uppercase">{t.about.title}</h1>
-          <p className="mt-3 text-lg font-semibold text-accent">{t.about.subtitle}</p>
+          <PageTitle>{t.about.title}</PageTitle>
+          <p className="mt-3 text-lg font-semibold text-eye">{t.about.subtitle}</p>
           <div className="mt-5 max-w-[62ch] space-y-4 text-base leading-relaxed">
             <p>{t.about.why}</p>
             <p>{t.about.weekly}</p>
@@ -32,38 +34,26 @@ export function AboutPage({ numbers, accuracy }: { numbers: Numbers; accuracy: P
             <p>{t.about.luck(pct(100 - tested.marketPct))}</p>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a
-              href={PORTFOLIO}
-              target="_blank"
-              rel="noreferrer"
-              className="ui-label inline-flex h-11 items-center rounded-pill bg-accent px-5 text-sm text-accent-ink"
-            >
-              {t.about.portfolio}
-            </a>
-            <a
-              href={GITHUB}
-              target="_blank"
-              rel="noreferrer"
-              className="ui-label inline-flex h-11 items-center rounded-pill border border-line bg-panel2 px-5 text-sm hover:text-accent"
-            >
+            <ButtonLink href={PORTFOLIO}>{t.about.portfolio}</ButtonLink>
+            <ButtonLink href={GITHUB} look="secondary">
               {t.about.github}
-            </a>
+            </ButtonLink>
           </div>
         </div>
 
-        <aside className="glass self-start rounded-card px-5 py-5 desk:px-6">
+        <aside className="self-start border border-line border-l-[6px] border-l-eye bg-card px-5 py-5 desk:px-6">
           <h2 className="kicker text-ink2">{t.about.numbers}</h2>
           <dl className="mt-3">
             <div className="flex flex-col-reverse pb-4">
               <dt className="mt-1.5 text-sm font-semibold text-ink2">{t.about.trainedOn}</dt>
-              <dd className="font-display text-[64px] leading-none tracking-[.01em] text-model">
+              <dd className="font-display text-[64px] leading-none font-black text-eye italic">
                 {thousands(numbers.trained_on)}
               </dd>
             </div>
             {rows.map((row) => (
               <div key={row.label} className="flex items-baseline justify-between gap-4 border-t border-line py-2.5">
                 <dt className="text-sm text-ink2">{row.label}</dt>
-                <dd className="font-display text-[22px] leading-none tracking-[.01em]">{thousands(row.value)}</dd>
+                <dd className="font-display text-[24px] leading-none font-black italic">{thousands(row.value)}</dd>
               </div>
             ))}
             <div className="border-t border-line pt-2.5">
@@ -75,15 +65,15 @@ export function AboutPage({ numbers, accuracy }: { numbers: Numbers; accuracy: P
       </div>
 
       <section className="mt-12">
-        <SectionHeading title={t.about.howTitle} />
-        <ol className="mt-3.5 grid gap-3 desk:grid-cols-2 desk:gap-4">
+        <Heading icon={Cog}>{t.about.howTitle}</Heading>
+        <ol className="mt-4 grid gap-3 desk:grid-cols-2 desk:gap-4">
           {t.about.steps.map((step, i) => (
-            <li key={step.title} className="glass flex gap-4 rounded-card px-5 py-[18px]">
-              <span aria-hidden="true" className="font-display text-[38px] leading-none text-accent">
+            <li key={step.title} className="flex gap-4 border border-line bg-card px-5 py-[18px]">
+              <span aria-hidden="true" className="font-display text-[44px] leading-none font-black text-eye italic">
                 {i + 1}
               </span>
               <div>
-                <h3 className="font-bold">{step.title}</h3>
+                <h3 className="font-ui text-[19px] font-extrabold uppercase">{step.title}</h3>
                 <p className="mt-1 text-[14.5px] leading-relaxed text-ink2">{step.body}</p>
               </div>
             </li>

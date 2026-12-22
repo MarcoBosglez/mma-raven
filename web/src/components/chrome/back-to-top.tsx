@@ -27,7 +27,7 @@ export function BackToTop() {
       aria-label={t.backToTop}
       onClick={() => window.scrollTo({ top: 0 })}
       className={cn(
-        "fixed right-4 bottom-4 z-20 inline-flex size-12 items-center justify-center rounded-pill bg-accent text-accent-ink shadow-[0_6px_18px_rgba(0,0,0,.45)] transition-[opacity,translate] duration-200 desk:right-7 desk:bottom-7",
+        "fixed right-4 bottom-4 z-20 inline-flex size-12 items-center justify-center bg-eye text-eye-ink shadow-[0_6px_18px_rgba(0,0,0,.45)] transition-[opacity,translate] duration-200 desk:right-7 desk:bottom-7",
         // `invisible` also takes it out of the Tab order while it's hidden.
         !shown && "invisible translate-y-3 opacity-0",
       )}

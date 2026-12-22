@@ -1,16 +1,15 @@
 "use client";
 
 import { useLocale } from "@/components/providers/locale-provider";
-import type { Fight, StatName, Tape } from "@/lib/data";
+import type { Fight, StatName } from "@/lib/data";
 import type { Side } from "@/lib/derive";
-import { height, reach } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Names = Record<Side, string>;
 type Props = { tape: Fight["tape"]; names: Names };
 
 const NONE = "–";
-const VALUE = "font-display text-[21px] leading-none tracking-[.01em]";
+const VALUE = "font-display text-[22px] leading-none font-black italic";
 
 // A table with red's numbers on the left and blue's on the right.
 function Panel({
@@ -25,18 +24,20 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="glass min-w-0 rounded-card px-4 py-[18px] desk:px-6">
-      <h2 className="font-display text-[24px] leading-tight tracking-[.01em] uppercase">{title}</h2>
+    <section className="min-w-0 border border-line bg-card px-4 py-[18px] desk:px-6">
+      <h2 className="font-display text-[24px] leading-tight font-black uppercase italic">
+        <span className="text-sheen">{title}</span>
+      </h2>
       <table className="mt-3 w-full table-fixed text-center">
         <thead>
           <tr className="kicker text-ink2">
-            <th scope="col" className="w-[30%] pb-2 text-left">
+            <th scope="col" className="w-[30%] pb-2 text-left text-red">
               {names.red}
             </th>
             <th scope="col">
               <span className="sr-only">{title}</span>
             </th>
-            <th scope="col" className="w-[30%] pb-2 text-right">
+            <th scope="col" className="w-[30%] pb-2 text-right text-blue">
               {names.blue}
             </th>
           </tr>
@@ -48,47 +49,16 @@ function Panel({
   );
 }
 
-export function TaleOfTheTape({ tape, names }: Props) {
-  const { t, locale } = useLocale();
-  const read = (one: Tape) => ({
-    record: one.record,
-    ufcRecord: one.ufcRecord,
-    age: one.age,
-    height: one.heightCm && height(one.heightCm, locale),
-    reach: one.reachCm && reach(one.reachCm, locale),
-    stance: one.stance && (t.fight.stances[one.stance] ?? one.stance),
-  });
-  const red = read(tape.red);
-  const blue = read(tape.blue);
-  const rows = (Object.keys(red) as (keyof typeof red)[]).filter((key) => red[key] || blue[key]);
-
-  return (
-    <Panel title={t.fight.tape} names={names}>
-      <tbody>
-        {rows.map((key) => (
-          <tr key={key} className="border-t border-line">
-            <td className={cn(VALUE, "py-3 text-left")}>{red[key] ?? NONE}</td>
-            <th scope="row" className="kicker py-3 text-ink2">
-              {t.fight.tapeRows[key]}
-            </th>
-            <td className={cn(VALUE, "py-3 text-right")}>{blue[key] ?? NONE}</td>
-          </tr>
-        ))}
-      </tbody>
-    </Panel>
-  );
-}
-
 const STATS: StatName[] = ["landed", "accuracy", "absorbed", "defense", "takedowns", "tdAccuracy", "tdDefense", "subs"];
 const PERCENT = new Set<StatName>(["accuracy", "defense", "tdAccuracy", "tdDefense"]);
 const LOWER_IS_BETTER = new Set<StatName>(["absorbed"]);
 
-// Grows from the middle toward its corner. The better number is brighter.
+// Grows from the middle toward its corner, in the corner's color. The better number is solid.
 function Bar({ side, share, better }: { side: Side; share: number; better: boolean }) {
   return (
-    <span className="relative h-[7px] flex-1 overflow-hidden rounded-pill bg-track">
+    <span className="relative h-2.5 flex-1 -skew-x-12 overflow-hidden bg-card2">
       <span
-        className={cn("absolute inset-y-0 rounded-pill", side === "red" ? "right-0" : "left-0", better ? "bg-ink" : "bg-ink/30")}
+        className={cn("absolute inset-y-0", side === "red" ? "right-0 bg-red" : "left-0 bg-blue", !better && "opacity-35")}
         style={{ width: `${share * 100}%` }}
       />
     </span>
@@ -111,11 +81,11 @@ export function FightStats({ tape, names }: Props) {
         return (
           <tbody key={stat}>
             <tr className="border-t border-line">
-              <td className={cn(VALUE, "pt-3 text-left", !redBetter && "text-ink2")}>{show(red)}</td>
-              <th scope="row" className="pt-3 text-[13px] leading-tight font-semibold text-balance text-ink2">
+              <td className={cn(VALUE, "pt-3 text-left", redBetter ? "text-eye" : "text-ink2")}>{show(red)}</td>
+              <th scope="row" className="pt-3 font-ui text-[12.5px] leading-tight font-bold tracking-[.12em] text-balance text-ink2 uppercase">
                 {t.fight.statRows[stat]}
               </th>
-              <td className={cn(VALUE, "pt-3 text-right", !blueBetter && "text-ink2")}>{show(blue)}</td>
+              <td className={cn(VALUE, "pt-3 text-right", blueBetter ? "text-eye" : "text-ink2")}>{show(blue)}</td>
             </tr>
             <tr aria-hidden="true">
               <td colSpan={3} className="pt-2 pb-3">

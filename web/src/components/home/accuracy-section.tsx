@@ -1,23 +1,32 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import { AccuracyChart, type ChartMode } from "@/components/home/accuracy-chart";
+import { ArrowRight, CircleCheckBig, LineChart } from "lucide-react";
+import { AccuracyChart } from "@/components/home/accuracy-chart";
 import { useLocale } from "@/components/providers/locale-provider";
-import { PillButton } from "@/components/ui/pill-button";
-import { SectionHeading } from "@/components/ui/section-heading";
-import type { Accuracy } from "@/lib/data";
-import { readAccuracy } from "@/lib/derive";
+import { ButtonLink } from "@/components/ui/button";
+import { Heading } from "@/components/ui/heading";
+import { ShareBar } from "@/components/ui/share-bar";
+import { RightWrong } from "@/components/ui/win-loss";
+import type { Accuracy, PastEvent } from "@/lib/data";
+import {
+  pickedRight,
+  readAccuracy,
+  readPastBout,
+  scoreAuthor,
+  scoreCard,
+  summarize,
+} from "@/lib/derive";
+import { dateWithYear, shortDate, thousands } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { dateWithYear, thousands } from "@/lib/format";
 
-// `tone`: the number's color. The model's is the default.
-function TotalStat({
+const FIGHTS_SHOWN = 6;
+
+function Big({
   label,
   right,
   total,
-  tone = "text-model",
+  tone = "text-ink",
 }: {
   label: string;
   right: number;
@@ -25,36 +34,126 @@ function TotalStat({
   tone?: string;
 }) {
   return (
-    <div>
-      <dt className="kicker text-ink2">{label}</dt>
+    <div className="flex flex-col-reverse justify-end">
       <dd>
-        <div className={cn("mt-1.5 font-display text-[42px] leading-none tracking-[.01em]", tone)}>
+        <div
+          className={cn(
+            "font-display text-[46px] leading-none font-black italic desk:text-[56px]",
+            tone,
+          )}
+        >
           {((right / total) * 100).toFixed(1)}%
         </div>
-        <div className="mt-1 text-[13px] font-semibold text-ink2">
+        <div className="mt-1 font-mono text-xs text-ink2">
           {thousands(right)} / {thousands(total)}
         </div>
       </dd>
+      <dt className="kicker text-ink2">{label}</dt>
     </div>
   );
 }
 
-// How often the picks at each level of confidence won.
-function SureTable({ bands }: { bands: Accuracy["bands"] }) {
+// The last finished card: our score, and each fight with whether we called it.
+function LastCard({ last }: { last: PastEvent }) {
+  const { t, locale } = useLocale();
+  const score = scoreCard(last.bouts);
+  const sum = summarize(last.bouts);
+  const author = scoreAuthor(last.bouts);
+  const stats = [
+    {
+      label: t.home.picksRight,
+      value: `${score.model} / ${score.fights}`,
+      tone: "text-blue",
+    },
+    { label: t.home.average, value: `${sum.averagePct}%` },
+    { label: t.home.close, value: String(sum.close) },
+  ];
+  return (
+    <div className="border border-line bg-card px-5 py-[18px]">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="font-display text-[26px] leading-none font-black uppercase italic">
+            {last.title}
+          </h3>
+          <p className="kicker mt-1.5 text-ink2">
+            {last.series && <>{last.series} · </>}
+            {shortDate(last.date, locale)}
+          </p>
+        </div>
+        {!last.live && (
+          <span className="slant bg-card2 px-2.5 py-1">
+            <span className="block font-ui text-[13px] font-extrabold tracking-[.12em] text-ink2 uppercase">
+              {t.past.backtest}
+            </span>
+          </span>
+        )}
+      </div>
+      <dl className="mt-3.5 mb-1.5 grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1.5">
+        {stats.map(({ label, value, tone }) => (
+          <div key={label} className="contents">
+            <dt className="text-sm text-ink2">{label}</dt>
+            <dd
+              className={cn(
+                "text-right font-display text-[26px] leading-none font-black italic",
+                tone,
+              )}
+            >
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <ul>
+        {last.bouts.slice(0, FIGHTS_SHOWN).map((bout) => {
+          const { winner } = readPastBout(bout);
+          const right = pickedRight(bout);
+          const loser = winner === "red" ? "blue" : "red";
+          return (
+            <li
+              key={bout.id}
+              className="flex items-center justify-between gap-3 border-t border-line py-2 text-[15px]"
+            >
+              <Link
+                href={`/fights/${bout.slug}`}
+                className="min-w-0 hover:text-eye"
+              >
+                {winner
+                  ? t.home.defeated(bout[winner].lastName, bout[loser].lastName)
+                  : `${bout.red.lastName} vs ${bout.blue.lastName} · ${bout.result === "draw" ? t.past.draw : t.past.noContest}`}
+              </Link>
+              {right === undefined ? (
+                <span className="w-[30px] text-center text-ink3">–</span>
+              ) : (
+                <RightWrong right={right} />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {author.fights > 0 && (
+        <p className="mt-2 text-[13px] text-ink2">
+          {t.past.authorScore(author.right, author.model, author.fights)}
+        </p>
+      )}
+      <ButtonLink href={`/past/${last.id}`} look="text" className="mt-2">
+        {t.compare.seeAll(last.bouts.length)}
+      </ButtonLink>
+    </div>
+  );
+}
+
+// How often the picks at each level of confidence won, as leaning bars.
+function Calibration({ bands }: { bands: Accuracy["bands"] }) {
   const { t } = useLocale();
   return (
-    <div className="glass flex-1 rounded-card px-5 py-[18px]">
+    <div className="border border-line bg-card px-[18px] py-4">
       <h3 className="kicker text-ink2">{t.accuracy.bySure}</h3>
-      <table className="mt-3 w-full table-fixed border-separate border-spacing-y-1.5 text-left text-[13.5px]">
-        <thead>
-          <tr className="kicker text-[10px] text-ink2">
+      <table className="mt-1.5 w-full border-separate border-spacing-y-2 text-left">
+        <thead className="sr-only">
+          <tr>
             <th scope="col">{t.accuracy.chance}</th>
-            <th scope="col" className="w-[52px] text-right">
-              {t.accuracy.right}
-            </th>
-            <th scope="col" className="w-[56px] text-right">
-              {t.accuracy.fights}
-            </th>
+            <th scope="col">{t.accuracy.right}</th>
+            <th scope="col">{t.accuracy.fights}</th>
           </tr>
         </thead>
         <tbody>
@@ -62,14 +161,33 @@ function SureTable({ bands }: { bands: Accuracy["bands"] }) {
             const pct = (right / fights) * 100;
             return (
               <tr key={from}>
-                <th scope="row" className="flex items-center gap-3 font-mono font-bold whitespace-nowrap">
+                <th
+                  scope="row"
+                  className="w-[84px] font-ui text-base font-extrabold whitespace-nowrap"
+                >
                   {from}–{to}%
-                  <span aria-hidden="true" className="block h-[9px] flex-1 overflow-hidden rounded-pill bg-track">
-                    <span className="block h-full rounded-pill bg-model" style={{ width: `${pct}%` }} />
-                  </span>
                 </th>
-                <td className="text-right font-mono font-bold">{pct.toFixed(0)}%</td>
-                <td className="text-right font-mono text-[11.5px] text-ink2">{fights}</td>
+                <td className="px-2">
+                  <i
+                    aria-hidden="true"
+                    className="block h-3.5 -skew-x-12 bg-card2"
+                  >
+                    <i
+                      className="block h-full"
+                      style={{ width: `${pct}%`, background: "var(--sheen)" }}
+                    />
+                  </i>
+                  <span className="sr-only">{pct.toFixed(0)}%</span>
+                </td>
+                <td
+                  aria-hidden="true"
+                  className="w-[46px] text-right font-display text-lg font-black italic"
+                >
+                  {pct.toFixed(0)}%
+                </td>
+                <td className="w-[52px] text-right font-mono text-[11px] text-ink2">
+                  {thousands(fights)}
+                </td>
               </tr>
             );
           })}
@@ -79,78 +197,147 @@ function SureTable({ bands }: { bands: Accuracy["bands"] }) {
   );
 }
 
-export function AccuracySection({ accuracy }: { accuracy: Accuracy }) {
+// The band across the page with how we've done: the last card, then the accuracy over every card.
+export function TrackRecord({
+  accuracy,
+  last,
+}: {
+  accuracy: Accuracy;
+  last: PastEvent;
+}) {
   const { t, locale } = useLocale();
-  const [mode, setMode] = useState<ChartMode>("running");
   const { points, total } = readAccuracy(accuracy.cards);
   const { tested, seasons, bands, author } = accuracy;
+  const favorites = accuracy.cards.reduce((sum, c) => sum + c.market, 0);
 
   return (
-    <section className="mt-12">
-      <SectionHeading title={t.accuracy.title} />
+    <div className="relative mx-[calc(50%-50vw)] mt-14 border-y border-line bg-linear-to-b from-[color-mix(in_srgb,var(--purple)_9%,var(--bg2))] to-bg2">
+      <i
+        aria-hidden="true"
+        className="absolute inset-x-0 -top-[5px] h-[5px]"
+        style={{ background: "var(--stripe)" }}
+      />
+      <div className="mx-auto max-w-[1180px] px-4 pt-[30px] pb-[52px] desk:px-7">
+        <p className="font-display text-[38px] leading-none font-black uppercase italic desk:text-[46px]">
+          {t.home.trackRecord}
+        </p>
 
-      <div className="mt-3.5 grid gap-4 desk:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <div className="glass min-w-0 rounded-card px-4 pt-5 pb-4 desk:px-[22px]">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="kicker">{mode === "running" ? t.accuracy.runningTitle : t.accuracy.perCardTitle}</h3>
-            <div role="group" aria-label={t.accuracy.view} className="inline-flex gap-1.5">
-              <PillButton small on={mode === "running"} onClick={() => setMode("running")}>
-                {t.accuracy.running}
-              </PillButton>
-              <PillButton small on={mode === "perCard"} onClick={() => setMode("perCard")}>
-                {t.accuracy.perCard}
-              </PillButton>
+        <section
+          id="last-card"
+          aria-labelledby="last-card-title"
+          className="mt-6 scroll-mt-16"
+        >
+          <Heading icon={CircleCheckBig}>
+            <span id="last-card-title">{t.home.lastCard}</span>
+          </Heading>
+          <div className="mt-4 grid items-start gap-[18px] desk:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+            <LastCard last={last} />
+            <div className="flex flex-col gap-3">
+              <dl className="grid grid-cols-2 gap-3 border border-line bg-card px-[18px] py-4">
+                <Big
+                  label={t.accuracy.recent(points.length)}
+                  right={total.right}
+                  total={total.fights}
+                  tone="text-eye"
+                />
+                <Big
+                  label={t.accuracy.since(seasons[0].year)}
+                  right={tested.right}
+                  total={tested.n}
+                />
+              </dl>
+              <div className="border border-line bg-card px-[18px] py-4">
+                <h3 className="kicker text-ink2">{t.home.versus}</h3>
+                <div className="mt-2.5 grid gap-2">
+                  <ShareBar
+                    label={t.home.ours}
+                    pct={(total.right / total.fights) * 100}
+                    color="var(--eye)"
+                  />
+                  <ShareBar
+                    label={t.home.favorites}
+                    pct={(favorites / total.fights) * 100}
+                    color="var(--blue)"
+                  />
+                </div>
+                <p className="mt-2 font-mono text-[11px] text-ink3">
+                  {t.accuracy.recent(points.length)} ·{" "}
+                  {t.past.fights(total.fights)}
+                </p>
+              </div>
+              <ButtonLink href="#accuracy" look="text" className="self-start">
+                {t.home.fullAccuracy}
+              </ButtonLink>
             </div>
           </div>
-          <AccuracyChart points={points} mode={mode} />
-          <p className="mt-1.5 text-[12.5px] font-semibold text-ink2">{t.accuracy.guessNote}</p>
-          {accuracy.backtest && (
-            <p className="mt-2.5 border-t border-line pt-2.5 text-[12.5px] leading-normal text-ink2">
-              <b>{t.accuracy.backtestTitle}</b> {t.accuracy.backtestNote}
-            </p>
-          )}
-        </div>
+        </section>
 
-        <div className="flex flex-col gap-4">
-          <dl className="glass grid grid-cols-2 gap-3.5 rounded-card px-5 py-[18px]">
-            <TotalStat label={t.accuracy.recent(points.length)} right={total.right} total={total.fights} />
-            <TotalStat label={t.accuracy.since(seasons[0].year)} right={tested.right} total={tested.n} />
-          </dl>
-          <SureTable bands={bands} />
-        </div>
-      </div>
-
-      <dl className="glass mt-4 grid grid-cols-2 gap-x-3.5 gap-y-4 rounded-card px-5 py-[18px] tablet:grid-cols-[repeat(auto-fit,minmax(120px,1fr))]">
-        {seasons.map(({ year, modelPct, n }) => (
-          <div key={year}>
-            <dt className="kicker text-ink2">{t.accuracy.season(year)}</dt>
-            <dd className="mt-1.5 flex items-baseline gap-2">
-              <span className="font-display text-[26px] leading-none tracking-[.01em]">{modelPct.toFixed(1)}%</span>
-              <span className="text-[13px] font-semibold text-ink2">{t.past.fights(n)}</span>
-            </dd>
+        <section
+          id="accuracy"
+          aria-labelledby="accuracy-title"
+          className="mt-12 scroll-mt-16"
+        >
+          <Heading icon={LineChart}>
+            <span id="accuracy-title">{t.accuracy.title}</span>
+          </Heading>
+          <div className="mt-4 grid items-start gap-[18px] desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <div className="min-w-0 border border-line bg-card px-4 py-4 desk:px-[18px]">
+              <h3 className="kicker text-ink2">{t.accuracy.runningTitle}</h3>
+              <AccuracyChart points={points} />
+              <p className="mt-1.5 text-[12.5px] font-semibold text-ink2">
+                {t.accuracy.guessNote}
+              </p>
+            </div>
+            <div className="flex flex-col gap-3">
+              <Calibration bands={bands} />
+              {author.fights > 0 && author.since && (
+                <div className="border border-line bg-card px-[18px] py-4">
+                  <h3 className="kicker text-ink2">{t.accuracy.authorTitle}</h3>
+                  <dl className="mt-3 grid grid-cols-2 gap-3">
+                    <Big
+                      label={t.accuracy.author}
+                      right={author.right}
+                      total={author.fights}
+                    />
+                    <Big
+                      label={t.accuracy.authorModel}
+                      right={author.model}
+                      total={author.fights}
+                      tone="text-eye"
+                    />
+                  </dl>
+                  <p className="mt-3 text-[12.5px] leading-normal text-ink2">
+                    {t.accuracy.authorNote(dateWithYear(author.since, locale))}
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
-        ))}
-      </dl>
 
-      {author.fights > 0 && author.since && (
-        <div className="glass mt-4 rounded-card px-5 py-[18px]">
-          <h3 className="kicker text-ink2">{t.accuracy.authorTitle}</h3>
-          <dl className="mt-3 grid grid-cols-2 gap-3.5 tablet:max-w-[420px]">
-            <TotalStat label={t.accuracy.author} right={author.right} total={author.fights} tone="text-ink" />
-            <TotalStat label={t.accuracy.authorModel} right={author.model} total={author.fights} />
-          </dl>
-          <p className="mt-3 max-w-[80ch] text-[12.5px] leading-normal text-ink2">
-            {t.accuracy.authorNote(dateWithYear(author.since, locale))}
-          </p>
-        </div>
-      )}
+          <div className="slant mt-3.5 border-l-[6px] border-eye bg-card px-[18px] py-2.5">
+            <div className="flex flex-wrap items-baseline gap-x-[26px] gap-y-1.5">
+              <h3 className="kicker text-ink2">{t.home.seasons}</h3>
+              <dl className="contents">
+                {seasons.map(({ year, modelPct, n }) => (
+                  <div
+                    key={year}
+                    className="flex items-baseline gap-1.5 font-ui text-[19px] font-extrabold"
+                  >
+                    <dt>{year}</dt>
+                    <dd className="text-eye italic" title={t.past.fights(n)}>
+                      {modelPct.toFixed(1)}%
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
 
-      <Link
-        href="/past"
-        className="ui-label mt-4 inline-flex h-11 items-center gap-1.5 rounded-pill bg-accent pr-3.5 pl-5 text-sm text-accent-ink"
-      >
-        {t.accuracy.seeCards} <ChevronRight size={18} aria-hidden="true" />
-      </Link>
-    </section>
+          <ButtonLink href="/past" className="mt-5">
+            {t.accuracy.seeCards}
+          </ButtonLink>
+        </section>
+      </div>
+    </div>
   );
 }

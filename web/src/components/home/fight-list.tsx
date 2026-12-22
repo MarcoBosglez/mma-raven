@@ -1,41 +1,24 @@
 "use client";
 
-import { useState } from "react";
-import { FightCard } from "@/components/fight/fight-card";
+import { CalendarDays } from "lucide-react";
+import { FightRows } from "@/components/fight/fight-rows";
 import { useLocale } from "@/components/providers/locale-provider";
-import { PillButton } from "@/components/ui/pill-button";
-import { SectionHeading } from "@/components/ui/section-heading";
-import type { Card, Segment } from "@/lib/data";
-import { shortDate, weekdayDate } from "@/lib/format";
+import { Heading } from "@/components/ui/heading";
+import type { Card } from "@/lib/data";
 
-type Tab = "all" | Segment;
-const TABS: Tab[] = ["all", "main", "prelims"];
-
+// Every fight on the next card, with the results once they're in.
 export function FightList({ card }: { card: Card }) {
-  const { t, locale } = useLocale();
-  const [tab, setTab] = useState<Tab>("all");
-  const boutsIn = (which: Tab) => card.bouts.filter((b) => which === "all" || b.segment === which);
-
+  const { t } = useLocale();
   return (
-    <section id="card" className="mt-11 scroll-mt-6">
-      <SectionHeading
-        title={card.results ? t.card.overTitle : t.card.title}
-        meta={t.card.meta(weekdayDate(card.date, locale).replace(",", ""), shortDate(card.updated, locale))}
+    <section id="card" aria-labelledby="card-title" className="mt-[34px] scroll-mt-16">
+      <FightRows
+        heading={
+          <Heading icon={CalendarDays} id="card-title">
+            {t.home.restOfCard}
+          </Heading>
+        }
+        rows={card.bouts.map((bout) => ({ bout, past: card.results?.[bout.id], segment: bout.segment }))}
       />
-
-      <div role="group" aria-label={t.card.filter} className="mt-3.5 flex flex-wrap gap-2">
-        {TABS.map((which) => (
-          <PillButton key={which} on={tab === which} onClick={() => setTab(which)}>
-            {t.card[which]} <span className="opacity-65">{boutsIn(which).length}</span>
-          </PillButton>
-        ))}
-      </div>
-
-      <div className="mt-3.5 flex flex-col gap-3">
-        {boutsIn(tab).map((bout) => (
-          <FightCard key={bout.id} bout={bout} past={card.results?.[bout.id]} date={card.date} />
-        ))}
-      </div>
     </section>
   );
 }

@@ -2,25 +2,40 @@
 
 import Image from "next/image";
 import { useLocale } from "@/components/providers/locale-provider";
+import type { Locale } from "@/lib/i18n/dictionaries";
+import { cn } from "@/lib/utils";
 
-const FLAG = { en: "/flags/us.svg", es: "/flags/mx.svg" };
+const LANGUAGES: { locale: Locale; flag: string; name: string }[] = [
+  { locale: "en", flag: "/flags/us.svg", name: "English" },
+  { locale: "es", flag: "/flags/mx.svg", name: "Español" },
+];
 
-// Shows the language you're reading: the US flag on the English version,
-// the Mexican one on the Spanish version. Clicking swaps them.
-export function LanguageButton() {
+// One flag per language: the US one for English, the Mexican one for Spanish. The one you're reading has a
+// yellow outline. Each is named in its own language, for screen readers and on hover.
+export function LanguageButtons() {
   const { t, locale, setLocale } = useLocale();
-  const next = locale === "en" ? "es" : "en";
   return (
-    <button
-      type="button"
-      lang={next}
-      title={t.switchLanguage}
-      aria-label={t.switchLanguage}
-      onClick={() => setLocale(next)}
-      className="glass ui-label inline-flex items-center gap-2 rounded-pill py-2.5 pr-4 pl-3 text-sm leading-tight transition-colors hover:bg-panel2"
-    >
-      <Image src={FLAG[locale]} alt="" width={27} height={18} unoptimized className="rounded-[3px]" />
-      {locale.toUpperCase()}
-    </button>
+    <div role="group" aria-label={t.language} className="flex gap-1.5">
+      {LANGUAGES.map((one) => {
+        const on = one.locale === locale;
+        return (
+          <button
+            key={one.locale}
+            type="button"
+            lang={one.locale}
+            aria-label={one.name}
+            title={one.name}
+            aria-pressed={on}
+            onClick={() => setLocale(one.locale)}
+            className={cn(
+              "inline-flex h-[34px] w-11 items-center justify-center border bg-card transition-opacity",
+              on ? "border-eye opacity-100 shadow-[0_0_0_1px_var(--eye)]" : "border-line opacity-55 hover:opacity-90",
+            )}
+          >
+            <Image src={one.flag} alt="" width={28} height={18} unoptimized />
+          </button>
+        );
+      })}
+    </div>
   );
 }

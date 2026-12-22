@@ -1,14 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
-import { FightHero } from "@/components/fight/fight-hero";
-import { FightStats, TaleOfTheTape } from "@/components/fight/fight-stats";
+import { CalendarDays } from "lucide-react";
+import { SmallFightRow } from "@/components/fight/fight-rows";
+import { FightStats } from "@/components/fight/fight-stats";
 import { LastFightsSection } from "@/components/fight/last-fights";
-import { BacktestNote } from "@/components/past/score";
+import { Matchup } from "@/components/fight/matchup";
 import { useLocale } from "@/components/providers/locale-provider";
-import { PickRow } from "@/components/ui/pick-row";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { BackLink, Heading } from "@/components/ui/heading";
 import type { Fight } from "@/lib/data";
 import { isCoinFlip, readBout, readMethods, readPastBout, type Side } from "@/lib/derive";
 import { weekdayDate } from "@/lib/format";
@@ -65,41 +63,40 @@ export function FightPage({ fight }: { fight: Fight }) {
 
   const eventName = event.series ?? event.title;
   const when = `${weekdayDate(event.date, locale)} ${event.date.slice(0, 4)}`;
-  const kicker = [past ? t.fight.pastKicker : t.fight.kicker, eventName, when].join(" · ");
+  const facts = [t.weight[bout.weightClass], bout.titleBout && t.fight.title, bout.rounds && t.card.rounds(bout.rounds)];
 
   return (
     <main className="pt-8">
-      <Link
-        href={event.href}
-        className="ui-label inline-flex items-center gap-1 rounded-pill text-sm text-ink2 hover:text-ink"
-      >
-        <ChevronLeft size={18} aria-hidden="true" /> {past ? event.title : t.fight.next}
-      </Link>
+      <BackLink href={event.href}>{past ? event.title : t.fight.next}</BackLink>
 
-      <FightHero bout={bout} kicker={kicker} past={past?.bout} />
-
-      <div className="mt-8 grid items-start gap-4 desk:grid-cols-2">
-        <div className="grid gap-4">
-          <section className="glass rounded-card px-5 py-[18px] desk:px-6">
-            <h2 className="text-[19px] leading-snug font-bold text-balance">
-              {(past ? t.fight.pastQuestion : t.fight.question)(names.red, names.blue)}
-            </h2>
-            <p className="mt-2.5 text-[15.5px] leading-relaxed">{summarize(fight, t)}</p>
-            {past && !past.live && <BacktestNote className="mt-3" />}
-          </section>
-          <TaleOfTheTape tape={tape} names={names} />
+      <section aria-labelledby="fight" className="mt-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p className="kicker text-eye">{[past ? t.fight.pastKicker : t.fight.kicker, eventName, when].join(" · ")}</p>
+          <p className="kicker text-ink2">{facts.filter(Boolean).join(" · ")}</p>
         </div>
+        <Matchup bout={bout} past={past?.bout} tape={tape} titleAs="h1" />
+      </section>
+
+      <div className="mt-[18px] grid items-start gap-[18px] desk:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <section className="border border-l-[6px] border-line border-l-eye bg-card px-5 py-[18px] desk:px-6">
+          <h2 className="font-display text-[24px] leading-tight font-black text-balance uppercase italic">
+            {(past ? t.fight.pastQuestion : t.fight.question)(names.red, names.blue)}
+          </h2>
+          <p className="mt-2.5 text-[15.5px] leading-relaxed">{summarize(fight, t)}</p>
+        </section>
         <FightStats tape={tape} names={names} />
       </div>
 
       <LastFightsSection bout={bout} past={past !== undefined} />
 
       {others.length > 0 && (
-        <section className="mt-10">
-          <SectionHeading title={t.fight.others} />
-          <ul className="glass mt-3.5 rounded-card px-4 py-1.5 desk:grid desk:grid-cols-2 desk:gap-x-10 desk:px-6 desk:[&>li:nth-child(2)]:border-t-0">
+        <section aria-labelledby="others-title" className="mt-12">
+          <Heading icon={CalendarDays} id="others-title">
+            {t.fight.others}
+          </Heading>
+          <ul className="mt-4 grid gap-2.5">
             {others.map((other) => (
-              <PickRow key={other.id} fight={other} />
+              <SmallFightRow key={other.id} fight={other} />
             ))}
           </ul>
         </section>

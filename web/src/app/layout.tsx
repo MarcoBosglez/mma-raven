@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Archivo_Narrow, IBM_Plex_Mono, Inter_Tight } from "next/font/google";
+import { Barlow, Barlow_Condensed, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 import { LocaleProvider } from "@/components/providers/locale-provider";
@@ -10,34 +10,27 @@ import { SiteHeader } from "@/components/chrome/site-header";
 import { getLocale } from "@/lib/i18n/server";
 import { AUTHOR, GITHUB, SITE_NAME, SITE_URL } from "@/lib/site";
 
-// Headlines, names and big numbers.
-const anton = Anton({
+// Headlines, names, labels and big numbers, like a TV graphic.
+const barlowCondensed = Barlow_Condensed({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-anton",
+  weight: ["500", "600", "700", "800", "900"],
+  style: ["normal", "italic"],
+  variable: "--font-barlow-condensed",
   display: "swap",
 });
 
-// Labels, buttons and tags.
-const archivoNarrow = Archivo_Narrow({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-archivo-narrow",
-  display: "swap",
-});
-
-const interTight = Inter_Tight({
+const barlow = Barlow({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-inter-tight",
+  variable: "--font-barlow",
   display: "swap",
 });
 
-// Dates, country codes and numbers in tables.
-const plexMono = IBM_Plex_Mono({
+// Dates, records and numbers in tables.
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-plex-mono",
+  weight: ["500", "700"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
@@ -57,12 +50,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html
       lang={locale}
       data-scroll-behavior="smooth"
-      className={`${anton.variable} ${archivoNarrow.variable} ${interTight.variable} ${plexMono.variable}`}
+      className={`${barlowCondensed.variable} ${barlow.variable} ${jetbrainsMono.variable}`}
     >
       <body>
         <LocaleProvider initial={locale}>
           <div className="poster">
-            <div aria-hidden="true" className="poster-edge" />
             <div className="relative mx-auto max-w-[1180px] px-4 desk:px-7">
               <SiteHeader />
               <Notice />

@@ -36,19 +36,14 @@ export type Dictionary = {
   };
   nav: { label: string; nextCard: string; past: string; search: string; about: string };
   backToTop: string;
-  switchLanguage: string; // written in the language it switches to
-  logo: { tagline: string; home: string };
+  language: string; // the group of flag buttons
+  logo: { home: string };
   notice: { title: string; body: string };
   common: {
     rank: (n: number) => string;
     champion: string;
   };
   kind: Record<Extract<BoutKind, "upset" | "flip" | "noPick">, string>;
-  hero: {
-    kicker: (date: string) => string;
-    overKicker: (date: string) => string; // once it's over
-    versus: string;
-  };
   card: {
     title: string;
     overTitle: string; // once it's over
@@ -76,11 +71,7 @@ export type Dictionary = {
   weight: Record<WeightClass, string>;
   accuracy: {
     title: string;
-    view: string;
-    running: string;
-    perCard: string;
     runningTitle: string;
-    perCardTitle: string;
     guessNote: string; // the dashed line
     cardColumn: string;
     recent: (cards: number) => string;
@@ -89,14 +80,51 @@ export type Dictionary = {
     chance: string; // column: the model's chance for its pick
     right: string; // column: how often those picks won
     fights: string; // column
-    season: (year: string) => string;
-    backtestTitle: string;
-    backtestNote: string;
     seeCards: string;
     authorTitle: string; // the author's picks next to the model's
     author: string;
     authorModel: string; // the model on the same fights
     authorNote: (since: string) => string;
+  };
+  // The home page.
+  home: {
+    sections: string; // the menu of the page's sections
+    mainEvent: string;
+    restOfCard: string;
+    lastCard: string;
+    accuracy: string;
+    faq: string;
+    trackRecord: string;
+    picks: string;
+    average: string;
+    close: string;
+    picksRight: string;
+    redCorner: string;
+    blueCorner: string;
+    model: string;
+    odds: string;
+    favorite: string;
+    pickTag: (pct: number) => string;
+    rank: string;
+    unranked: string; // short, in place of a rank
+    last5: string;
+    win: string;
+    loss: string;
+    likely: string;
+    likelyBy: (by: string) => string; // after the name, in the yellow part
+    chance: string;
+    judges: string;
+    result: string;
+    breakdown: string;
+    noteFor: (red: string, blue: string) => string;
+    closeNote: string;
+    methodShort: { ko: string; sub: string; dec: string };
+    defeated: (winner: string, loser: string) => string;
+    versus: string;
+    ours: string;
+    favorites: string;
+    fullAccuracy: string;
+    seasons: string;
   };
   questions: {
     title: string;
@@ -104,19 +132,14 @@ export type Dictionary = {
   };
   past: {
     title: string;
-    event: string; // next to an event's date
     fights: (n: number) => string;
     backtest: string;
     back: string;
-    scored: (scored: number, onCard: number) => string;
-    favorites: (right: number, scored: number) => string; // the betting favorites on that card
     winner: string;
     draw: string;
     noContest: string;
-    noWinner: string;
     odds: (name: string, pct: number, agrees?: boolean) => string;
     noOdds: string;
-    statsOnly: string;
     titleBout: string;
     right: string;
     wrong: string;
@@ -126,22 +149,10 @@ export type Dictionary = {
   };
   method: Record<Method, string>;
   compare: {
-    title: string;
-    last: string;
-    next: string;
-    right: string;
-    picks: string;
-    average: string;
-    close: string;
-    over: (name: string) => string;
-    noPick: (red: string, blue: string) => string;
     seeAll: (fights: number) => string;
   };
   methods: Record<WinMethod, string> & {
-    title: string;
     by: Record<WinMethod, string>; // inside `likeliest`
-    likeliest: (name: string, by: string, pct: number) => string;
-    decision: (pct: number) => string;
   };
   // A fighter's last five fights.
   lastFights: {

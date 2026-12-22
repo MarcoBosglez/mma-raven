@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, ExternalLink, Search } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLocale } from "@/components/providers/locale-provider";
 import { Avatar } from "@/components/ui/avatar";
-import { ResultBadge } from "@/components/ui/result-badge";
+import { ButtonLink } from "@/components/ui/button";
+import { PageTitle } from "@/components/ui/heading";
+import { RightWrong } from "@/components/ui/win-loss";
 import type { SearchFight, SearchFighter, SearchIndex } from "@/lib/data";
 import { toSplit } from "@/lib/derive";
 import { dateWithYear } from "@/lib/format";
@@ -52,7 +54,7 @@ function Marked({ name, typed }: { name: string; typed: string[] }) {
     <>
       {chars.map((char, i) =>
         marked[i] ? (
-          <mark key={i} className="bg-accent/25 text-ink">
+          <mark key={i} className="bg-eye/25 text-ink">
             {char}
           </mark>
         ) : (
@@ -83,7 +85,7 @@ function FightRow({ fight, me, index }: { fight: SearchFight; me: string; index:
   return (
     <Link
       href={`/fights/${fight.slug}`}
-      className="grid grid-cols-[1fr_18px] items-center gap-x-5 gap-y-2 px-4 py-3.5 transition-colors hover:bg-panel2 tablet:grid-cols-[150px_minmax(0,1fr)_auto_18px] desk:px-[22px]"
+      className="grid grid-cols-[1fr_18px] items-center gap-x-5 gap-y-2 px-4 py-3.5 transition-colors hover:bg-card2 tablet:grid-cols-[150px_minmax(0,1fr)_auto_18px] desk:px-[22px]"
     >
       <span className="min-w-0">
         <span className="kicker block text-ink2">{dateWithYear(fight.date, locale)}</span>
@@ -92,11 +94,11 @@ function FightRow({ fight, me, index }: { fight: SearchFight; me: string; index:
           {fight.title}
         </span>
       </span>
-      <ChevronRight size={18} aria-hidden="true" className="row-span-3 justify-self-end text-ink2 tablet:order-last tablet:row-span-1" />
+      <ChevronRight size={18} aria-hidden="true" className="row-span-3 justify-self-end text-eye tablet:order-last tablet:row-span-1" />
       <span className="flex min-w-0 items-center gap-3">
         <Avatar fighter={them} className="size-10" />
         <span className="min-w-0">
-          <span className={cn("block font-semibold leading-snug", outcome === "win" && "text-won")}>
+          <span className={cn("block font-semibold leading-snug", outcome === "win" && "text-blue", outcome === "loss" && "text-red")}>
             {outcome ? t.lastFights.results[outcome](them.name) : t.search.vs(them.name)}
           </span>
           <span className="block text-xs text-ink2">
@@ -109,14 +111,14 @@ function FightRow({ fight, me, index }: { fight: SearchFight; me: string; index:
         {pick && picked ? (
           <span>
             {t.card.ourPick}:{" "}
-            <b className="whitespace-nowrap text-model">
+            <b className="whitespace-nowrap text-eye">
               {picked.lastName} {pick.pct}%
             </b>
           </span>
         ) : (
           <span className="text-ink2">{t.card.noPick}</span>
         )}
-        {pick && winner && <ResultBadge right={pick.side === winner} />}
+        {pick && winner && <RightWrong right={pick.side === winner} />}
       </span>
     </Link>
   );
@@ -131,24 +133,18 @@ function FighterGroup({ id, fighter, fights, typed, index }: {
 }) {
   const { t } = useLocale();
   return (
-    <section className="glass overflow-hidden rounded-card">
+    <section className="overflow-hidden border border-line border-t-[4px] border-t-purple/70 bg-card">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3.5 desk:px-[22px]">
         <Avatar fighter={fighter} className="size-14" />
         <div className="min-w-0 flex-[1_1_200px]">
-          <h2 className="font-display text-[26px] leading-tight tracking-[.01em] uppercase">
+          <h2 className="font-display text-[28px] leading-tight font-black uppercase italic">
             <Marked name={fighter.name} typed={typed} />
           </h2>
           <p className="text-xs text-ink2">{t.search.fights(fights.length)}</p>
         </div>
-        <a
-          href={UFC_STATS + id}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-pill border border-line px-3 py-1.5 text-[13px] transition-colors hover:bg-panel2"
-        >
+        <ButtonLink href={UFC_STATS + id} look="secondary">
           {t.search.profile}
-          <ExternalLink size={14} aria-hidden="true" />
-        </a>
+        </ButtonLink>
       </div>
       <ul className="divide-y divide-line">
         {fights.map((fight) => (
@@ -191,14 +187,14 @@ export function SearchPage({ index, initial }: { index: SearchIndex; initial: st
 
   return (
     <main className="pt-10">
-      <h1 className="font-display text-[clamp(40px,8vw,72px)] leading-none uppercase">{t.search.title}</h1>
+      <PageTitle>{t.search.title}</PageTitle>
 
       <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-7 max-w-[560px]">
         <label htmlFor="fighter-search" className="kicker block text-ink2">
           {t.search.label}
         </label>
-        <div className="glass mt-2 flex items-center gap-3 rounded-pill px-4 focus-within:ring-2 focus-within:ring-accent">
-          <Search size={18} aria-hidden="true" className="flex-none text-ink2" />
+        <div className="mt-2 flex items-center gap-3 border border-line bg-card px-4 focus-within:border-eye">
+          <Search size={18} aria-hidden="true" className="flex-none text-eye" />
           <input
             id="fighter-search"
             type="search"

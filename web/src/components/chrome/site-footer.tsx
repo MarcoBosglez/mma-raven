@@ -20,19 +20,21 @@ export function SiteFooter() {
     { name: "Wikipedia", href: "https://en.wikipedia.org", gives: t.footer.news },
   ];
   return (
-    <footer className="mt-14 border-t border-line pt-6 pb-10 text-[13px] leading-relaxed text-ink2">
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-        <Link href="/about" className="font-display text-[20px] leading-none tracking-[.01em] text-ink uppercase hover:text-accent">
-          {t.footer.madeBy(AUTHOR)}
-        </Link>
-        <a href={PORTFOLIO} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+    <footer className="mt-12 border-t border-line pt-5 pb-10 text-[13px] leading-relaxed text-ink2">
+      <p className="font-ui text-[17px] font-extrabold tracking-[.06em] text-ink uppercase">
+        {t.footer.madeBy(AUTHOR)} ·{" "}
+        <Link href="/about" className="underline-offset-2 hover:text-eye hover:underline">
+          {t.nav.about}
+        </Link>{" "}
+        ·{" "}
+        <a href={PORTFOLIO} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-eye hover:underline">
           {t.footer.portfolio}
         </a>
-      </div>
+      </p>
       <p className="mt-2.5 max-w-[95ch]">
         <b className="text-ink">{t.footer.disclaimerTitle}</b> {t.footer.disclaimer(AUTHOR)}
       </p>
-      <p className="mt-2.5">
+      <p className="mt-2.5 font-mono text-[11.5px] text-ink3">
         {t.footer.sources}:{" "}
         {sources.map(({ name, href, gives }, i) => (
           <span key={href}>
