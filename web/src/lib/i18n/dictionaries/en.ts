@@ -42,8 +42,19 @@ export const en: Dictionary = {
         ? `${name} vs ${next.opponent} at ${next.event}, ${next.date}: my model's pick and chances, and ${name}'s other UFC fights with a prediction.`
         : `${name}'s ${fights} UFC ${fights === 1 ? "fight" : "fights"} with a prediction: my model's pick, the result and whether the pick was right.`,
     }),
+    fantasy: {
+      title: "UFC Fantasy Fights: Dream Matchup Predictions",
+      description:
+        "My model's chances for UFC fights that were never booked, like Topuria vs Makhachev or Jones vs Aspinall, plus any two active fighters within 25 lb of each other.",
+    },
+    fantasyFight: ({ red, blue, pick }) => ({
+      title: `${red} vs ${blue} Prediction: Fantasy Fight`,
+      description: pick
+        ? `${red} vs ${blue} was never booked. My model gives ${pick.name} a ${pick.pct}% chance to win, with both fighters as they are today, over five rounds.`
+        : `${red} vs ${blue} was never booked. My model's chances for it, with both fighters as they are today.`,
+    }),
   },
-  nav: { label: "Main", nextCard: "Next card", past: "Past cards", search: "Search", about: "About" },
+  nav: { label: "Main", nextCard: "Next card", past: "Past cards", fantasy: "Fantasy", search: "Search", about: "About" },
   backToTop: "Back to top",
   language: "Language",
   logo: { home: "Raven, home" },
@@ -283,6 +294,7 @@ export const en: Dictionary = {
     title: "Hey, I'm Marco",
     subtitle: "I made this site and the model behind it.",
     why: "It started as a project for my data science class at DigiPen, with one question: how predictable is MMA, really? I collected every UFC fight since the first event in 1993, trained a model on thousands of them, and put its picks here next to what the betting odds say.",
+    notAi: "The model is a statistical model, a logistic regression trained on fight stats. It isn't an AI chatbot or a language model like ChatGPT: it doesn't read the news or write anything, it only compares numbers.",
     weekly: "Every week the site reads the new results, checks how the last card went and predicts the next one. On fight weekend the picks get one last update before the first fight, and never change after that.",
     honest: (fights, model, market) =>
       `The model never looks at the odds, so its picks are its own, except on a coin flip: when it's within 3 points of 50/50, the pick is the betting favorite. The betting favorites are still ahead: on ${fights} fights the model hadn't seen, it got ${model} right and the favorites won ${market}. Cards marked "backtest" were scored after the fact, each one by a model that only knew the fights before it. From January 2027 on, the picks go up before the fights.`,
@@ -309,7 +321,7 @@ export const en: Dictionary = {
       },
       {
         title: "Pick a winner",
-        body: "The model compares both fighters' stats and picks one. It never sees the betting odds, they're only there to compare. UFC debuts are harder: there are only fights from other promotions to go on, so those picks miss more often.",
+        body: "The model compares both fighters' stats and picks one. It never sees the betting odds: they're shown to compare, and on a coin flip, within 3 points of 50/50, the betting favorite is the pick. UFC debuts are harder: there are only fights from other promotions to go on, so those picks miss more often.",
       },
       {
         title: "Work out how it ends",
@@ -353,9 +365,31 @@ export const en: Dictionary = {
     fights: "Fights with a prediction",
     record: (right, fights) => `My model got ${right} of ${fights} of these fights right.`,
   },
+  fantasy: {
+    title: "Fantasy fights",
+    intro: "Fights that were never booked, with my model's chance for each fighter. It uses the same stats as for real cards, with both fighters as they are today.",
+    rules: "Every fight is five rounds, at the heavier fighter's weight class. Fighters can be at most 25 lb apart, except light heavyweight against heavyweight. These fights never happen, so they don't count toward the model's record.",
+    updated: (date) => `Chances as of ${date}.`,
+    featured: "Matchups people want to see",
+    build: "Pick two fighters",
+    buildNote: "Any fighter with a UFC fight in the last two years. After the first one, the list only shows who they can face.",
+    first: "First fighter",
+    second: "Opponent",
+    placeholder: "Type a name",
+    pickFirst: "Pick the first fighter to see who they can face.",
+    opponents: (n) => `${n} possible ${n === 1 ? "opponent" : "opponents"}`,
+    noMatch: "No fighter with that name in this list.",
+    change: "Change",
+    loading: "Loading the fighters…",
+    failed: "The fighters didn't load. Reload the page to try again.",
+    noChance: "The model has nothing for this pair.",
+    kicker: "Fantasy fight",
+    notCounted: "This fight was never booked, so it doesn't count toward the model's record.",
+    others: "Other fantasy fights",
+  },
   notFound: {
     title: "Page not found",
-    body: "This page doesn't exist. Past cards go back to January 2026.",
+    body: "This page doesn't exist. The address may have a typo, or the page may have moved. Past cards go back to January 2026, and a fighter can be found with the search.",
   },
   footer: {
     madeBy: (name) => `Made by ${name}`,

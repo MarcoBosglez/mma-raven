@@ -361,14 +361,14 @@ export function FightRows({ rows, heading }: { rows: FightRowItem[]; heading: Re
 }
 
 // A smaller row for the other fights on a fight's page: the same scorebug, with names, the two chances and, once
-// it's over, whether the model called it. The whole row opens that fight's page.
-export function SmallFightRow({ fight }: { fight: Fight["others"][number] }) {
+// it's over, whether the model called it. The whole row opens that fight's page, or `href` (fantasy fights).
+export function SmallFightRow({ fight, href = `/fights/${fight.slug}` }: { fight: Fight["others"][number]; href?: string }) {
   const { t } = useLocale();
   const { model } = readBout(fight);
   return (
     <li>
       <Link
-        href={`/fights/${fight.slug}`}
+        href={href}
         prefetch={false}
         aria-label={`${fight.red.name} vs ${fight.blue.name}, ${t.weight[fight.weightClass]}`}
         className={cn(GRID, "min-h-[64px] transition-colors hover:border-eye/50 tablet:grid-cols-[6px_60px_minmax(0,1fr)_54px_54px_minmax(0,1fr)_60px_6px]")}

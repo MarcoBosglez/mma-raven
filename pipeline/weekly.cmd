@@ -10,4 +10,6 @@ echo ==== %DATE% %TIME% >> %LOG%
 rem 3 = no card this weekend, so there's nothing to publish
 if %ERRORLEVEL% EQU 3 exit /b 0
 if %ERRORLEVEL% NEQ 0 exit /b 1
+rem Mondays only: the fantasy fights' chances with the model just trained. A failure here doesn't stop the card.
+if not "%~1"=="--fight-night" .venv\Scripts\python.exe -m pipeline.fantasy >> %LOG% 2>&1
 .venv\Scripts\python.exe -m pipeline.publish >> %LOG% 2>&1 || exit /b 1

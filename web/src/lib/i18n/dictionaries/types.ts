@@ -34,8 +34,10 @@ export type Dictionary = {
     about: (trainedOn: string, testedOn: string) => PageLabel;
     search: PageLabel;
     fighter: (f: { name: string; fights: number; next?: { opponent: string; event: string; date: string } }) => PageLabel;
+    fantasy: PageLabel;
+    fantasyFight: (f: { red: string; blue: string; pick?: { name: string; pct: number } }) => PageLabel;
   };
-  nav: { label: string; nextCard: string; past: string; search: string; about: string };
+  nav: { label: string; nextCard: string; past: string; fantasy: string; search: string; about: string };
   backToTop: string;
   language: string; // the group of flag buttons
   logo: { home: string };
@@ -208,6 +210,7 @@ export type Dictionary = {
     title: string;
     subtitle: string;
     why: string;
+    notAi: string; // what kind of model it is
     weekly: string;
     honest: (fights: string, model: string, market: string) => string;
     luck: (favoritesLost: string) => string;
@@ -257,6 +260,29 @@ export type Dictionary = {
     next: string; // their fight on the next card
     fights: string; // the list of their fights with a prediction
     record: (right: number, fights: number) => string; // the model on this fighter's finished fights
+  };
+  // Fights that were never booked.
+  fantasy: {
+    title: string;
+    intro: string;
+    rules: string;
+    updated: (date: string) => string;
+    featured: string; // the list of matchups picked by hand
+    build: string; // the part where you pick two fighters
+    buildNote: string;
+    first: string; // label of the first fighter's box
+    second: string; // label of the opponent's box
+    placeholder: string;
+    pickFirst: string;
+    opponents: (n: number) => string; // how many the first fighter can face
+    noMatch: string;
+    change: string; // button to pick someone else
+    loading: string;
+    failed: string;
+    noChance: string; // a pair the model has nothing for
+    kicker: string;
+    notCounted: string;
+    others: string; // the other fantasy fights under one
   };
   notFound: { title: string; body: string };
   footer: {

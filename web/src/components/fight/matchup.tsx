@@ -306,16 +306,20 @@ export function Matchup({
   tape,
   titleAs: Title = "h3",
   link = false,
+  fantasy = false,
 }: {
   bout: Bout;
   past?: PastBout; // once it's over
   tape?: Fight["tape"]; // on the fight's own page
   titleAs?: "h1" | "h3";
   link?: boolean; // to the fight's own page
+  fantasy?: boolean; // never booked, so no odds row
 }) {
   const { t } = useLocale();
   const { model, market } = readBout(bout);
   const winner = past && readPastBout(past).winner;
+  // Like a fight that's over, only a known rank shows on a fantasy fight: some ranks there aren't known.
+  const over = Boolean(past) || fantasy;
   // "Red corner · MEX · #8" over each name, mirrored for blue.
   const label = (side: Side) => {
     const fighter = bout[side];
@@ -354,7 +358,7 @@ export function Matchup({
     <>
       {/* Phones: the two photos side by side, then the names and bars under them. */}
       <div className="mt-3.5 grid grid-cols-2 items-end gap-3 desk:grid-cols-[270px_minmax(0,1fr)_270px] desk:gap-[26px]">
-        <Portrait bout={bout} side="red" pick={model?.side === "red" ? model.pct : undefined} won={winner ? winner === "red" : undefined} over={Boolean(past)} />
+        <Portrait bout={bout} side="red" pick={model?.side === "red" ? model.pct : undefined} won={winner ? winner === "red" : undefined} over={over} />
         <div className="order-last col-span-2 desk:order-none desk:col-span-1">
           <p className="flex justify-between gap-3 text-ink2">
             {label("red")}
@@ -372,19 +376,23 @@ export function Matchup({
             ) : (
               <span className="text-sm text-ink2">{t.card.noPick}</span>
             )}
-            <span className="kicker text-blue">{t.home.odds}</span>
-            {market ? (
-              <SplitBar split={market} color="var(--blue)" ink="#fff" label={t.home.favorite} />
-            ) : (
-              <span className="text-sm text-ink2">{past ? t.past.noOdds : t.card.noOdds}</span>
+            {!fantasy && (
+              <>
+                <span className="kicker text-blue">{t.home.odds}</span>
+                {market ? (
+                  <SplitBar split={market} color="var(--blue)" ink="#fff" label={t.home.favorite} />
+                ) : (
+                  <span className="text-sm text-ink2">{past ? t.past.noOdds : t.card.noOdds}</span>
+                )}
+              </>
             )}
           </div>
         </div>
-        <Portrait bout={bout} side="blue" pick={model?.side === "blue" ? model.pct : undefined} won={winner ? winner === "blue" : undefined} over={Boolean(past)} />
+        <Portrait bout={bout} side="blue" pick={model?.side === "blue" ? model.pct : undefined} won={winner ? winner === "blue" : undefined} over={over} />
       </div>
 
       <div className="mt-[18px] grid items-start gap-[18px] desk:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <TaleOfTape bout={bout} tape={tape} over={Boolean(past)} />
+        <TaleOfTape bout={bout} tape={tape} over={over} />
         <div className="flex flex-col gap-3">
           <Outcome bout={bout} past={past} />
           {bout.note && <EditorsNote note={bout.note} title={t.fight.note} id={`note-${bout.id}`} bar />}

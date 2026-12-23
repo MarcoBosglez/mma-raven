@@ -86,6 +86,8 @@ pipeline/
   results.py            past cards for the site: the backtest, and scoring live predictions
   details.py            each past fight's page: both fighters' stats and last five fights going in, and how it could end
   predict_upcoming.py   weekly job -> web/data/
+  fantasy.py            fights that were never booked: the chances for each pair, worked out on Mondays
+  tweet.py              posts the picks to X (previews unless --send)
   publish.py            commits web/data/ and pushes it
   weekly.cmd            what Windows Task Scheduler runs every Monday and on fight weekends
 data/history/   the fight history (not in git, build_history re-creates it)

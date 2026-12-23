@@ -77,6 +77,17 @@ def rank_lookup(fights):
     return dict(zip(zip(ranks["fight_id"], ranks["fighter_id"]), ranks["rank"]))
 
 
+def pro_record(fights, fighter, date):
+    """Their whole pro record before `date`, like ufcstats writes it: '27-1' or '17-4-1'. No contests aren't counted."""
+    career = _in_ufc(fights, {}, fighter["fighter_id"])
+    if _canon_ready():
+        others = _outside_ufc(list(career["date"]), fighter["fighter_id"], fighter["fighter"], fighter["dob"])
+        career = pd.concat([career.astype(object), others.astype(object)])
+    results = career.loc[career["date"] < date, "result"]
+    won, lost, drew = ((results == r).sum() for r in ("win", "loss", "draw"))
+    return f"{won}-{lost}" + (f"-{drew}" if drew else "")
+
+
 def last_fights(fights, ranks, fighter, date):
     """The last five before `date`, newest first. ranks: from rank_lookup. fighter: a row with fighter_id, fighter and dob.
 

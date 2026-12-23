@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, History, Info, Search } from "lucide-react";
+import { CalendarDays, History, Info, Search, Sparkles } from "lucide-react";
 import { LanguageButtons } from "@/components/chrome/language-button";
 import { Logo } from "@/components/chrome/logo";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -16,6 +16,7 @@ export function SiteHeader() {
   const items = [
     { href: "/", label: t.nav.nextCard, Icon: CalendarDays },
     { href: "/past", label: t.nav.past, Icon: History },
+    { href: "/fantasy", label: t.nav.fantasy, Icon: Sparkles },
     { href: "/about", label: t.nav.about, Icon: Info },
     { href: "/search", label: t.nav.search, Icon: Search, boxed: true }, // last, boxed
   ];

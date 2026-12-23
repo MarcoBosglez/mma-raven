@@ -44,8 +44,19 @@ export const es: Dictionary = {
         ? `${name} vs ${next.opponent} en ${next.event}, ${next.date}: la elección de mi modelo y sus probabilidades, y las demás peleas de UFC de ${name} con predicción.`
         : `${fights === 1 ? "La pelea" : `Las ${fights} peleas`} de UFC de ${name} con predicción: la elección de mi modelo, el resultado y si acertó.`,
     }),
+    fantasy: {
+      title: "Peleas de fantasía de UFC: predicciones de duelos soñados",
+      description:
+        "Las probabilidades de mi modelo para peleas de UFC que nunca se pactaron, como Topuria vs Makhachev o Jones vs Aspinall, y para dos peleadores activos cualesquiera a menos de 25 lb.",
+    },
+    fantasyFight: ({ red, blue, pick }) => ({
+      title: `${red} vs ${blue}: predicción de pelea de fantasía`,
+      description: pick
+        ? `${red} vs ${blue} nunca se pactó. Mi modelo le da a ${pick.name} un ${pick.pct}% de ganar, con los dos peleadores como están hoy, a cinco rounds.`
+        : `${red} vs ${blue} nunca se pactó. Las probabilidades de mi modelo, con los dos peleadores como están hoy.`,
+    }),
   },
-  nav: { label: "Principal", nextCard: "Próxima", past: "Pasadas", search: "Buscar", about: "Acerca de" },
+  nav: { label: "Principal", nextCard: "Próxima", past: "Pasadas", fantasy: "Fantasía", search: "Buscar", about: "Acerca de" },
   backToTop: "Volver arriba",
   language: "Idioma",
   logo: { home: "Raven, inicio" },
@@ -285,6 +296,7 @@ export const es: Dictionary = {
     title: "Hola, soy Marco",
     subtitle: "Hice este sitio y el modelo detrás de él.",
     why: "Empezó como un proyecto para mi clase de ciencia de datos en DigiPen, con una pregunta: ¿qué tan predecible es el MMA? Junté todas las peleas de la UFC desde el primer evento en 1993, entrené un modelo con miles de ellas y puse aquí sus elecciones junto a lo que dicen los momios.",
+    notAi: "El modelo es un modelo estadístico, una regresión logística entrenada con estadísticas de peleas. No es un chatbot de inteligencia artificial ni un modelo de lenguaje como ChatGPT: no lee noticias ni escribe nada, solo compara números.",
     weekly: "Cada semana el sitio lee los resultados nuevos, revisa cómo le fue en la última cartelera y predice la siguiente. El fin de semana de las peleas, las elecciones se actualizan una última vez antes de la primera pelea, y después ya no cambian.",
     honest: (fights, model, market) =>
       `El modelo nunca ve los momios, así que sus elecciones son propias, salvo cuando es moneda al aire: si está a menos de 3 puntos del 50/50, la elección es el favorito de los momios. Los favoritos de las apuestas siguen adelante: en ${fights} peleas que el modelo no había visto, acertó el ${model} y los favoritos ganaron el ${market}. Las carteleras marcadas como "simulación" se calificaron después de las peleas, cada una con un modelo que solo conocía las peleas anteriores. Desde enero de 2027, las predicciones se publican antes de las peleas.`,
@@ -311,7 +323,7 @@ export const es: Dictionary = {
       },
       {
         title: "Elegir un ganador",
-        body: "El modelo compara las estadísticas de los dos peleadores y elige a uno. Nunca ve los momios, que solo se muestran para comparar. Los debuts en la UFC son más difíciles: solo hay peleas de otras promotoras para comparar, así que esas predicciones fallan más.",
+        body: "El modelo compara las estadísticas de los dos peleadores y elige a uno. Nunca ve los momios: se muestran para comparar y, cuando es moneda al aire, a menos de 3 puntos del 50/50, la elección es el favorito de los momios. Los debuts en la UFC son más difíciles: solo hay peleas de otras promotoras para comparar, así que esas predicciones fallan más.",
       },
       {
         title: "Calcular cómo termina",
@@ -357,9 +369,31 @@ export const es: Dictionary = {
     fights: "Peleas con predicción",
     record: (right, fights) => `Mi modelo acertó ${right} de ${fights} de estas peleas.`,
   },
+  fantasy: {
+    title: "Peleas de fantasía",
+    intro: "Peleas que nunca se pactaron, con la probabilidad que mi modelo le da a cada peleador. Usa las mismas estadísticas que en las carteleras reales, con los dos peleadores como están hoy.",
+    rules: "Todas las peleas son a cinco rounds, en la división del peleador más pesado. Pueden estar a 25 lb como máximo, salvo peso semicompleto contra peso completo. Estas peleas nunca pasan, así que no cuentan para el récord del modelo.",
+    updated: (date) => `Probabilidades al ${date}.`,
+    featured: "Duelos que la gente quiere ver",
+    build: "Elige dos peleadores",
+    buildNote: "Cualquier peleador con una pelea en la UFC en los últimos dos años. Después del primero, la lista solo muestra contra quién puede pelear.",
+    first: "Primer peleador",
+    second: "Rival",
+    placeholder: "Escribe un nombre",
+    pickFirst: "Elige al primer peleador para ver contra quién puede pelear.",
+    opponents: (n) => `${n} ${n === 1 ? "rival posible" : "rivales posibles"}`,
+    noMatch: "No hay ningún peleador con ese nombre en esta lista.",
+    change: "Cambiar",
+    loading: "Cargando a los peleadores…",
+    failed: "Los peleadores no cargaron. Recarga la página para intentarlo de nuevo.",
+    noChance: "El modelo no tiene nada para esta pareja.",
+    kicker: "Pelea de fantasía",
+    notCounted: "Esta pelea nunca se pactó, así que no cuenta para el récord del modelo.",
+    others: "Otras peleas de fantasía",
+  },
   notFound: {
     title: "Página no encontrada",
-    body: "Esta página no existe. Las carteleras pasadas empiezan en enero de 2026.",
+    body: "Esta página no existe. Puede que la dirección tenga un error o que la página se haya movido. Las carteleras pasadas empiezan en enero de 2026, y a un peleador se le puede encontrar con la búsqueda.",
   },
   footer: {
     madeBy: (name) => `Hecho por ${name}`,

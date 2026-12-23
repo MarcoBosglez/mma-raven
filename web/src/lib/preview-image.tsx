@@ -63,7 +63,7 @@ function Photo({ photo, side }: { photo: PhotoData; side: "left" | "right" }) {
 
 export async function previewImage(
   bout: Bout,
-  event: { series?: string; title: string; date: string },
+  event: { series?: string; title: string; date?: string }, // no date for a fantasy fight
   photos?: { red: PhotoData; blue: PhotoData },
 ) {
   const [black, bold] = await Promise.all(
@@ -71,7 +71,8 @@ export async function previewImage(
   );
   const { model } = readBout(bout);
   const names = `${bout.red.lastName} vs ${bout.blue.lastName}`.toUpperCase();
-  const when = `${event.series ?? event.title} · ${longDate(event.date, "en")}`.toUpperCase();
+  const name = event.series ?? event.title;
+  const when = (event.date ? `${name} · ${longDate(event.date, "en")}` : name).toUpperCase();
   const fonts = [
     { name: "Barlow Condensed", data: black, weight: 900 as const, style: "italic" as const },
     { name: "Barlow Condensed", data: bold, weight: 700 as const, style: "normal" as const },

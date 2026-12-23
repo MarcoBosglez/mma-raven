@@ -6,6 +6,7 @@ import { BOOK_CUT, STAKE } from "@/lib/betting";
 import { toSlug } from "@/lib/slug";
 import { lastName, pickedRight, readPastBout, scoreAuthor, scoreCard } from "@/lib/derive";
 import detailsFile from "../../../data/details.json";
+import fantasyFile from "../../../data/fantasy.json";
 import fighters from "../../../data/fighters.json";
 import numbersFile from "../../../data/numbers.json";
 import predictions from "../../../data/predictions.json";
@@ -13,6 +14,8 @@ import results from "../../../data/results.json";
 import type {
   Accuracy,
   AuthorPick,
+  Fantasy,
+  FantasyFight,
   AccuracyPoint,
   Bout,
   Card,
@@ -459,6 +462,39 @@ export const fighterPages = [...fightersBySlug].map(([slug, ids]) => ({
   slug,
   updated: search.fights.find((f) => ids.includes(f.red) || ids.includes(f.blue))?.date,
 }));
+
+// Fantasy fights (pipeline/fantasy.py): never booked, five rounds, with everyone as they are on `updated`.
+type RawFantasyFight = Pick<RawFight, "weight_class" | "rounds" | "red" | "blue"> & {
+  slug: string;
+  p_red: number;
+  win_methods: RawMethods;
+};
+const rawFantasy = fantasyFile as unknown as { updated: string; fights: RawFantasyFight[] };
+
+function toFantasy(raw: RawFantasyFight): FantasyFight {
+  const bout: Bout = {
+    id: raw.slug,
+    slug: raw.slug,
+    red: toFighter(raw.red),
+    blue: toFighter(raw.blue),
+    weightClass: toWeightClass(raw.weight_class),
+    titleBout: false,
+    rounds: raw.rounds,
+    segment: "main",
+    modelRed: raw.p_red * 100,
+    methods: toMethods(raw.win_methods) ?? undefined,
+    debuts: [],
+  };
+  return { bout, tape: { red: toTape(raw.red, rawFantasy.updated), blue: toTape(raw.blue, rawFantasy.updated) } };
+}
+
+const fantasyFights = rawFantasy.fights.map(toFantasy);
+export const fantasy: Fantasy = {
+  updated: rawFantasy.updated,
+  fights: fantasyFights,
+  rows: fantasyFights.map(({ bout }) => toRow(bout)),
+};
+export const getFantasy = (slug: string) => fantasyFights.find((f) => f.bout.slug === slug);
 
 // Every fight with a page, for the sitemap.
 export const fightPages = [

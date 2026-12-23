@@ -29,6 +29,7 @@ export function AboutPage({ numbers, accuracy }: { numbers: Numbers; accuracy: P
           <p className="mt-3 text-lg font-semibold text-eye">{t.about.subtitle}</p>
           <div className="mt-5 max-w-[62ch] space-y-4 text-base leading-relaxed">
             <p>{t.about.why}</p>
+            <p>{t.about.notAi}</p>
             <p>{t.about.weekly}</p>
             <p>{t.about.honest(thousands(tested.n), pct(tested.modelPct), pct(tested.marketPct))}</p>
             <p>{t.about.luck(pct(100 - tested.marketPct))}</p>

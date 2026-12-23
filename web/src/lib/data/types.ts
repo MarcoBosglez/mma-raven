@@ -249,3 +249,9 @@ export type FighterProfile = {
   people: { id: string; fighter: PastFighter; fights: SearchFight[] }[];
   fighters: SearchIndex["fighters"]; // the opponents in those fights
 };
+
+// A fight that was never booked, from web/data/fantasy.json: the model's chances with everyone as they are today.
+// It never counts toward the model's record.
+export type FantasyFight = { bout: Bout; tape: Fight["tape"] };
+export type FantasyRow = Fight["others"][number];
+export type Fantasy = { updated: string; fights: FantasyFight[]; rows: FantasyRow[] };
