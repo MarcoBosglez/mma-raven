@@ -10,13 +10,14 @@ import { accuracy, lastCard, nextCard } from "@/lib/data";
 import { readBout } from "@/lib/derive";
 import { longDate } from "@/lib/format";
 import { DICTIONARIES, inLocale } from "@/lib/i18n/dictionaries";
+import type { Locale } from "@/lib/i18n/dictionaries/types";
 import { getLocale } from "@/lib/i18n/server";
 import { eventNames, pageMeta } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
-  // The text under the title on Google: this card and our picks for its two biggest fights.
+// The text under the title on Google: this card and my picks for its two biggest fights.
+// Also the event's description in the data Google reads.
+function homeLabel(locale: Locale) {
   const picks = nextCard.bouts.flatMap((bout) => {
     const { model } = readBout(bout);
     if (!model) return [];
@@ -24,11 +25,17 @@ export async function generateMetadata(): Promise<Metadata> {
   }).slice(0, 2);
   const { event } = eventNames(nextCard);
   const card = { event, date: longDate(nextCard.date, locale), picks, more: nextCard.bouts.length - picks.length };
-  return pageMeta("/", locale, DICTIONARIES[locale].seo.home(card), "/opengraph-image");
+  return DICTIONARIES[locale].seo.home(card);
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return pageMeta("/", locale, homeLabel(locale), "/opengraph-image");
 }
 
 export default async function Home() {
   const locale = await getLocale();
+  const fighters = nextCard.bouts.flatMap((b) => [b.red, b.blue]).map((f) => ({ "@type": "Person", name: f.name }));
   return (
     <main>
       <JsonLd data={{ "@type": "WebSite", name: SITE_NAME, alternateName: ["Raven MMA", "Mantis", "MMA Predictions"], url: `${SITE_URL}/` }} />
@@ -46,10 +53,15 @@ export default async function Home() {
           "@type": "SportsEvent",
           name: eventNames(nextCard).event,
           sport: "Mixed martial arts",
+          description: homeLabel(locale).description,
           startDate: nextCard.date,
+          endDate: nextCard.date,
+          eventStatus: "https://schema.org/EventScheduled",
+          eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
           location: { "@type": "Place", name: nextCard.location, address: nextCard.location },
           organizer: { "@type": "Organization", name: "UFC", url: "https://www.ufc.com" },
-          competitor: nextCard.bouts.flatMap((b) => [b.red, b.blue]).map((f) => ({ "@type": "Person", name: f.name })),
+          competitor: fighters,
+          performer: fighters,
         }}
       />
       <NextCardBar card={nextCard} last={lastCard} />
