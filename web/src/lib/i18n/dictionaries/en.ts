@@ -300,8 +300,11 @@ export const en: Dictionary = {
       `The model never looks at the odds, so its picks are its own, except on a coin flip: when it's within 3 points of 50/50, the pick is the betting favorite. The betting favorites are still ahead: on ${fights} fights the model hadn't seen, it got ${model} right and the favorites won ${market}. Cards marked "backtest" were scored after the fact, each one by a model that only knew the fights before it. From January 2027 on, the picks go up before the fights.`,
     luck: (favoritesLost) =>
       `MMA is also very unpredictable, and luck plays a big part. One punch, a cut or a close decision from the judges can change a fight, and no stat can see that coming. On those same fights, even the betting favorites lost ${favoritesLost} of the time, so expect the model to get a lot of fights wrong.`,
+    support:
+      "The site is free, with no ads or betting links. If you find it useful, you can support it on Buy Me a Coffee. That helps pay for the domain and the time I put into the weekly picks.",
     portfolio: "My portfolio",
     github: "My GitHub",
+    coffee: "Buy me a coffee",
     numbers: "The data behind the model",
     trainedOn: "fights the model learned from",
     fights: "Fights in the data",
@@ -394,6 +397,7 @@ export const en: Dictionary = {
   footer: {
     madeBy: (name) => `Made by ${name}`,
     portfolio: "Portfolio",
+    coffee: "Buy me a coffee",
     disclaimerTitle: "Disclaimer.",
     disclaimer: (name) =>
       `This is a student project by ${name}, for learning and entertainment. It is not betting advice: the predictions are often wrong, and nobody should risk money on them. It is not affiliated with or endorsed by the UFC, and the fighter photos belong to the UFC.`,

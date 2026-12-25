@@ -1,6 +1,7 @@
 export const AUTHOR = "Marco Bosquez";
 export const GITHUB = "https://github.com/MarcoBosglez";
 export const PORTFOLIO = "https://macdmrk.vercel.app";
+export const COFFEE = "https://buymeacoffee.com/macdmrk"; // Buy Me a Coffee, for anyone who wants to support the site
 export const SITE_NAME = "Raven";
 
 // The site's public address, for links that have to be complete: the sitemap, link

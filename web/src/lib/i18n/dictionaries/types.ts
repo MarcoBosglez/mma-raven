@@ -214,8 +214,10 @@ export type Dictionary = {
     weekly: string;
     honest: (fights: string, model: string, market: string) => string;
     luck: (favoritesLost: string) => string;
+    support: string; // the site is free; what a coffee helps pay for
     portfolio: string;
     github: string;
+    coffee: string;
     numbers: string;
     trainedOn: string;
     fights: string;
@@ -288,6 +290,7 @@ export type Dictionary = {
   footer: {
     madeBy: (name: string) => string;
     portfolio: string;
+    coffee: string;
     disclaimerTitle: string;
     disclaimer: (name: string) => string;
     sources: string;

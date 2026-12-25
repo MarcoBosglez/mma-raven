@@ -7,7 +7,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Heading, PageTitle } from "@/components/ui/heading";
 import type { Accuracy, Numbers } from "@/lib/data";
 import { thousands } from "@/lib/format";
-import { GITHUB, PORTFOLIO } from "@/lib/site";
+import { COFFEE, GITHUB, PORTFOLIO } from "@/lib/site";
 
 export function AboutPage({ numbers, accuracy }: { numbers: Numbers; accuracy: Pick<Accuracy, "tested" | "seasons" | "versus"> }) {
   const { t } = useLocale();
@@ -33,11 +33,15 @@ export function AboutPage({ numbers, accuracy }: { numbers: Numbers; accuracy: P
             <p>{t.about.weekly}</p>
             <p>{t.about.honest(thousands(tested.n), pct(tested.modelPct), pct(tested.marketPct))}</p>
             <p>{t.about.luck(pct(100 - tested.marketPct))}</p>
+            <p>{t.about.support}</p>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
             <ButtonLink href={PORTFOLIO}>{t.about.portfolio}</ButtonLink>
             <ButtonLink href={GITHUB} look="secondary">
               {t.about.github}
+            </ButtonLink>
+            <ButtonLink href={COFFEE} look="secondary">
+              {t.about.coffee}
             </ButtonLink>
           </div>
         </div>

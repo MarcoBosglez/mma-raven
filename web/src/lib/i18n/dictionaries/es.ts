@@ -302,8 +302,11 @@ export const es: Dictionary = {
       `El modelo nunca ve los momios, así que sus elecciones son propias, salvo cuando es moneda al aire: si está a menos de 3 puntos del 50/50, la elección es el favorito de los momios. Los favoritos de las apuestas siguen adelante: en ${fights} peleas que el modelo no había visto, acertó el ${model} y los favoritos ganaron el ${market}. Las carteleras marcadas como "simulación" se calificaron después de las peleas, cada una con un modelo que solo conocía las peleas anteriores. Desde enero de 2027, las predicciones se publican antes de las peleas.`,
     luck: (favoritesLost) =>
       `Además, las MMA son muy impredecibles y la suerte influye mucho. Un golpe, un corte o una decisión cerrada de los jueces puede cambiar una pelea, y ninguna estadística lo puede ver venir. En esas mismas peleas, hasta los favoritos de las apuestas perdieron el ${favoritesLost} de las veces, así que el modelo también va a fallar muchas.`,
+    support:
+      "El sitio es gratis, sin anuncios ni enlaces de apuestas. Si te sirve, puedes apoyarlo en Buy Me a Coffee. Eso ayuda a pagar el dominio y el tiempo que le dedico a las predicciones de cada semana.",
     portfolio: "Mi portafolio",
     github: "Mi GitHub",
+    coffee: "Invítame un café",
     numbers: "Los datos detrás del modelo",
     trainedOn: "peleas de las que aprendió el modelo",
     fights: "Peleas en los datos",
@@ -398,6 +401,7 @@ export const es: Dictionary = {
   footer: {
     madeBy: (name) => `Hecho por ${name}`,
     portfolio: "Portafolio",
+    coffee: "Invítame un café",
     disclaimerTitle: "Aviso.",
     disclaimer: (name) =>
       `Este es un proyecto estudiantil de ${name}, para aprender y entretener. No es consejo de apuestas: las predicciones fallan seguido y nadie debería arriesgar dinero con ellas. No está afiliado a la UFC ni cuenta con su respaldo, y las fotos de los peleadores son de la UFC.`,

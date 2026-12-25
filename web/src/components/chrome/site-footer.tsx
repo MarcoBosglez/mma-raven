@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLocale } from "@/components/providers/locale-provider";
-import { AUTHOR, PORTFOLIO } from "@/lib/site";
+import { AUTHOR, COFFEE, PORTFOLIO } from "@/lib/site";
 
 export function SiteFooter() {
   const { t } = useLocale();
@@ -29,6 +29,10 @@ export function SiteFooter() {
         ·{" "}
         <a href={PORTFOLIO} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-eye hover:underline">
           {t.footer.portfolio}
+        </a>{" "}
+        ·{" "}
+        <a href={COFFEE} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-eye hover:underline">
+          {t.footer.coffee}
         </a>
       </p>
       <p className="mt-2.5 max-w-[95ch]">
