@@ -8,7 +8,7 @@ import { Matchup } from "@/components/fight/matchup";
 import { useLocale } from "@/components/providers/locale-provider";
 import { BackLink, Heading } from "@/components/ui/heading";
 import type { Fight } from "@/lib/data";
-import { isCoinFlip, readBout, readMethods, readPastBout, type Side } from "@/lib/derive";
+import { isCoinFlip, readBout, readMethods, readPastBout, toSplit, type Side } from "@/lib/derive";
 import { weekdayDate } from "@/lib/format";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
@@ -30,15 +30,19 @@ function summarize({ bout, past }: Fight, t: Dictionary) {
     out.push(t.fight.noWinner(past.bout.result === "draw" ? t.past.draw : t.past.noContest));
   }
 
-  if (model) {
+  if (model && bout.oddsPick && bout.modelRed !== undefined) {
+    // The boxes show 50/50 here, so the sentence keeps the model's real lean.
+    const lean = toSplit(bout.modelRed);
+    const right = past && winner ? winner === model.side : undefined;
+    out.push(t.fight.oddsDecided(bout[lean.side].name, lean.pct, bout[model.side].name, Boolean(past), right));
+  } else if (model) {
     const pick = bout[model.side].name;
     out.push(
       past
         ? t.fight.chancePast(pick, model.pct, winner ? winner === model.side : undefined)
         : t.fight.chance(pick, bout[otherSide(model.side)].name, model.pct),
     );
-    if (bout.oddsPick) out.push(t.fight.oddsDecided);
-    else if (isCoinFlip(bout)) out.push(t.fight.close);
+    if (isCoinFlip(bout)) out.push(t.fight.close);
   } else {
     out.push(t.fight.noPick);
   }

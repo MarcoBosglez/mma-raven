@@ -17,7 +17,7 @@ export type FightLabel = {
   blue: string;
   event: string;
   date: string;
-  pick?: { name: string; pct: number };
+  pick?: { name: string; pct: number; odds?: boolean }; // odds: a coin flip, so the pick is the betting favorite
   result?: { winner?: string; loser?: string };
 };
 
@@ -191,7 +191,7 @@ export type Dictionary = {
     chance: (pick: string, other: string, pct: number) => string;
     chancePast: (pick: string, pct: number, right?: boolean) => string;
     close: string;
-    oddsDecided: string;
+    oddsDecided: (lean: string, pct: number, pick: string, past: boolean, right?: boolean) => string;
     noPick: string;
     ending: (name: string, by: string, pct: number, judges: number) => string;
     // `agrees` with the model: undefined when the model has no pick

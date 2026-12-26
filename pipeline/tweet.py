@@ -63,9 +63,11 @@ def short(name):
 
 
 def pick_of(fight):
-    """(picked corner, the model's whole percent for that corner)."""
+    """(picked corner, the model's whole percent for that corner). 50 when the odds decided a coin flip, as on the site."""
     p = fight["prediction"]
     side = p["pick"]
+    if p.get("odds_decided"):
+        return side, 50
     red = whole(100 * p["p_red"])
     return side, red if side == "red" else 100 - red
 

@@ -22,7 +22,7 @@ function fightLabel({ bout, event, past }: Fight, locale: Locale) {
     blue: bout.blue.name,
     event: event.series ?? event.title,
     date: longDate(event.date, locale),
-    pick: model ? { name: bout[model.side].name, pct: model.pct } : undefined,
+    pick: model ? { name: bout[model.side].name, pct: model.pct, odds: Boolean(bout.oddsPick) } : undefined,
     result: past && (winner ? { winner: bout[winner].name, loser: bout[winner === "red" ? "blue" : "red"].name } : {}),
   });
 }

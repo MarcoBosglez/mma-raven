@@ -19,8 +19,16 @@ export const en: Dictionary = {
       title: `${red} vs ${blue} Prediction & ${result ? "Result" : "Pick"}`,
       description: [
         result ? (result.winner ? `${result.winner} beat ${result.loser} at ${event}, ${date}.` : `${event}, ${date}.`) : "",
-        pick && !result ? `The model picks ${pick.name} (${pick.pct}%) at ${event}, ${date}.` : "",
-        pick && result ? `The model had ${pick.name} at ${pick.pct}%.` : "",
+        pick && !result
+          ? pick.odds
+            ? `A coin flip for the model at ${event}, ${date}, so the pick is the betting favorite, ${pick.name}.`
+            : `The model picks ${pick.name} (${pick.pct}%) at ${event}, ${date}.`
+          : "",
+        pick && result
+          ? pick.odds
+            ? `A coin flip for the model, so the pick was the betting favorite, ${pick.name}.`
+            : `The model had ${pick.name} at ${pick.pct}%.`
+          : "",
         !pick && !result ? `${event}, ${date}.` : "",
         result ? "Percentages and both fighters' UFC stats." : "Chances of a KO, submission or decision, and both fighters' UFC stats.",
       ]
@@ -59,8 +67,8 @@ export const en: Dictionary = {
   language: "Language",
   logo: { home: "Raven, home" },
   notice: {
-    title: "Not a betting site.",
-    body: "These are a student's machine-learning predictions, with no betting links or tips.",
+    title: "Not a betting site",
+    body: "",
   },
   common: { rank: (n) => `#${n}`, champion: "Champion" },
   kind: { upset: "Upset pick", flip: "Coin flip", noPick: "No pick", oddsDecided: "Odds decided" },
@@ -133,19 +141,19 @@ export const en: Dictionary = {
     sections: "On this page",
     mainEvent: "Main event",
     restOfCard: "Rest of the card",
-    lastCard: "Last card",
+    lastCard: "Last Card's Record",
     accuracy: "Accuracy",
     faq: "FAQ",
     trackRecord: "Track record",
-    picks: "Picks",
+    picks: "Fight Picks",
     average: "Average pick",
-    close: "Close to 50/50",
+    close: "Coin Flips",
     picksRight: "Picks right",
     redCorner: "Red corner",
     blueCorner: "Blue corner",
     model: "Model",
     odds: "Odds",
-    favorite: "favorite",
+    favorite: "Favorite",
     pickTag: (pct) => `My model's pick · ${pct}%`,
     rank: "Rank",
     unranked: "NR",
@@ -264,7 +272,8 @@ export const en: Dictionary = {
     chancePast: (pick, pct, right) =>
       `The model had ${pick} at ${pct}%${right === undefined ? "." : right ? ", so it got this one right." : ", so it got this one wrong."}`,
     close: "That's close to a coin flip.",
-    oddsDecided: "It's within 3 points of 50/50, so the pick is the betting favorite.",
+    oddsDecided: (lean, pct, pick, past, right) =>
+      `The model ${past ? "had" : "has"} ${lean} at ${pct}%. That's within 3 points of 50/50, so it counts as a coin flip and the pick ${past ? "was" : "is"} the betting favorite, ${pick}.${right === undefined ? "" : right ? " The pick was right." : " The pick was wrong."}`,
     noPick: "The model has no pick for this one: one of the two has no earlier fights on record.",
     ending: (name, by, pct, judges) =>
       `Likeliest ending: ${name} by ${by}, ${pct}%. Chance of going to the judges: ${judges}%.`,

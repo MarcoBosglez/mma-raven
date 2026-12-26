@@ -23,10 +23,10 @@ export function toSplit(redPct: number): Split {
   return { red, blue, side, pct: side === "red" ? red : blue };
 }
 
-// The model's split, with the pick on the betting favorite's side when the odds decided a coin flip.
+// The model's split. When the odds decided a coin flip, the pick is the betting favorite and both sides show 50:
+// the model's lean is too small to count, and a yellow 47 next to a gray 53 reads as a mistake.
 export function pickOf(redPct: number, oddsPick?: Side): Split {
-  const split = toSplit(redPct);
-  return oddsPick ? { ...split, side: oddsPick, pct: split[oddsPick] } : split;
+  return oddsPick ? { red: 50, blue: 50, side: oddsPick, pct: 50 } : toSplit(redPct);
 }
 
 export const isCoinFlip = (bout: Pick<Bout, "modelRed">) =>
