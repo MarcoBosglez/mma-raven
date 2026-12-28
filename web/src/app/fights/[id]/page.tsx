@@ -65,6 +65,7 @@ export default async function Page({ params }: Props) {
             name: `${name} (${eventNames(event).event})`,
             sport: "Mixed martial arts",
             description: fightLabel(fight, locale).description,
+            image: `${SITE_URL}/fights/${bout.slug}/opengraph-image`, // the fight's share image
             startDate: event.date,
             endDate: event.date,
             eventStatus: "https://schema.org/EventScheduled",

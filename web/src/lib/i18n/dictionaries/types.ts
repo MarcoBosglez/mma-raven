@@ -40,6 +40,8 @@ export type Dictionary = {
   nav: { label: string; nextCard: string; past: string; fantasy: string; search: string; about: string };
   backToTop: string;
   language: string; // the group of flag buttons
+  // The bar that offers the Spanish version to visitors from Spanish-speaking countries. Only es is shown.
+  spanishOffer: { body: string; link: string; close: string };
   logo: { home: string };
   notice: { title: string; body: string };
   common: {

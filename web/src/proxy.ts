@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE, LOCALE_HEADER } from "@/lib/i18n/dictionaries/types";
 
-// /es, /es/past... show the same pages in Spanish. They exist so Google can find the Spanish
-// version: the rest of the site picks the language by country, and Google visits from the US.
+// /es, /es/past... show the same pages in Spanish. The other addresses are in English unless the visitor chose
+// Spanish (lib/i18n/server.ts), so Google finds each language at its own address.
 export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = url.pathname.replace(/^\/es/, "") || "/";

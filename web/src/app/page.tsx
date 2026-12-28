@@ -38,7 +38,7 @@ export default async function Home() {
   const fighters = nextCard.bouts.flatMap((b) => [b.red, b.blue]).map((f) => ({ "@type": "Person", name: f.name }));
   return (
     <main>
-      <JsonLd data={{ "@type": "WebSite", name: SITE_NAME, alternateName: ["Raven MMA", "Mantis", "MMA Predictions"], url: `${SITE_URL}/` }} />
+      <JsonLd data={{ "@type": "WebSite", name: SITE_NAME, alternateName: ["MMA Raven", "mmaraven.com", "Raven MMA", "MMA Predictions"], url: `${SITE_URL}/` }} />
       {/* The date Google can show next to the result. */}
       <JsonLd
         data={{
@@ -54,6 +54,7 @@ export default async function Home() {
           name: eventNames(nextCard).event,
           sport: "Mixed martial arts",
           description: homeLabel(locale).description,
+          image: `${SITE_URL}/opengraph-image`, // the home page's share image, with the main event
           startDate: nextCard.date,
           endDate: nextCard.date,
           eventStatus: "https://schema.org/EventScheduled",

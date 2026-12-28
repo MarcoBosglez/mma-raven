@@ -65,6 +65,7 @@ export const en: Dictionary = {
   nav: { label: "Main", nextCard: "Next card", past: "Past cards", fantasy: "Fantasy", search: "Search", about: "About" },
   backToTop: "Back to top",
   language: "Language",
+  spanishOffer: { body: "This site is also in Spanish.", link: "Read it in Spanish", close: "Close" },
   logo: { home: "Raven, home" },
   notice: {
     title: "Not a betting site",

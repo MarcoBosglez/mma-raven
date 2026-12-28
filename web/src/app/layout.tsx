@@ -9,7 +9,8 @@ import { BackToTop } from "@/components/chrome/back-to-top";
 import { Notice } from "@/components/chrome/notice";
 import { SiteFooter } from "@/components/chrome/site-footer";
 import { SiteHeader } from "@/components/chrome/site-header";
-import { getLocale } from "@/lib/i18n/server";
+import { SpanishOffer } from "@/components/chrome/spanish-offer";
+import { getLocale, offerSpanish } from "@/lib/i18n/server";
 import { AUTHOR, GITHUB, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // Headlines, names, labels and big numbers, like a TV graphic.
@@ -48,6 +49,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
+  const spanish = await offerSpanish();
   return (
     <html
       lang={locale}
@@ -59,6 +61,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <div className="poster">
             <div className="relative mx-auto max-w-[1180px] px-4 desk:px-7">
               <SiteHeader />
+              {spanish && <SpanishOffer />}
               <Notice />
               {children}
               <SiteFooter />
