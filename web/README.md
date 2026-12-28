@@ -1,6 +1,6 @@
 # Website (Next.js on Vercel)
 
-The Mantis site: this week's card with our pick for every fight, how accurate our picks have been, every 2026 card with its picks and results, and a page for each of those fights. English and Spanish.
+The MMA Raven site (https://www.mmaraven.com): this week's card with our pick for every fight, how accurate our picks have been, every 2026 card with its picks and results, and a page for each of those fights. English and Spanish.
 
 The job in `pipeline/` writes `data/` and pushes it, every Monday and on fight weekends; every push makes Vercel rebuild the site.
 
@@ -17,7 +17,7 @@ To deploy, import the repo on Vercel and set **Root Directory** to `web`.
 
 ## Showing up on Google
 
-Every page has its own title, description and link preview, and `/sitemap.xml` lists them all in both languages. New cards add themselves. The home page is always "UFC Predictions | Mantis", and the text under it is the next card with our picks for its two biggest fights. After the first deploy:
+Every page has its own title, description and link preview, and `/sitemap.xml` lists them all in both languages. New cards add themselves. The home page is always "UFC Predictions | Raven", and the text under it is the next card with our picks for its two biggest fights. After the first deploy:
 
 1. With a custom domain, add `NEXT_PUBLIC_SITE_URL` (like `https://mydomain.com`) in Vercel → Settings → Environment Variables. Without one, the Vercel address is used.
 2. Add the site in [Google Search Console](https://search.google.com/search-console) with "URL prefix", pick the "HTML tag" option, and save the code inside `content="..."` as `GOOGLE_SITE_VERIFICATION` in Vercel.

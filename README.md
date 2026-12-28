@@ -2,7 +2,9 @@
 
 Comparing machine learning models to betting odds in UFC fight prediction.
 
-This started as my graduate mini-project for CS-545 Data Science at DigiPen Institute of Technology (Fall 2026), presented in a 20–25 minute talk. It grew into **Mantis**, a website that predicts every upcoming UFC card automatically.
+**Live site: [MMA Raven](https://www.mmaraven.com)**, with picks for every upcoming UFC card, every past pick scored, and fantasy fights, in English and Spanish.
+
+This started as my graduate mini-project for CS-545 Data Science at DigiPen Institute of Technology (Fall 2026), presented in a 20–25 minute talk. It grew into [MMA Raven](https://www.mmaraven.com), a website that predicts every upcoming UFC card automatically.
 
 The two live side by side here: the class project stays as I presented it, and the website uses a newer model of my own.
 
