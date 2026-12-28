@@ -73,11 +73,12 @@ def pick_of(fight):
 
 
 def likeliest(fight):
-    """The way the fight most likely ends, as the site shows it: 'Garcia by KO/TKO (34%)'."""
+    """The pick's likeliest way to win, as the site shows it: 'Garcia by KO/TKO (34%)'."""
     methods = fight.get("win_methods")
     if not methods:
         return None
-    side, method = max(((s, m) for s in ("red", "blue") for m in METHODS), key=lambda sm: methods[sm[0]][sm[1]])
+    side = pick_of(fight)[0]
+    method = max(METHODS, key=lambda m: methods[side][m])
     return f"{short(fight[side]['name'])} by {METHODS[method]} ({whole(100 * methods[side][method])}%)"
 
 
@@ -90,7 +91,7 @@ def fight_post(fight, place):
     if fight["prediction"].get("odds_decided"):
         lines.append("Within 3 points of 50/50, so the pick is the betting favorite.")
     if (how := likeliest(fight)):
-        lines.append(f"Most likely: {how}")
+        lines.append(f"Most likely win: {how}")
     if fight["odds"]:
         red = 100 * float(market_p_red(fight["odds"]["red"], fight["odds"]["blue"]))
         fav, fav_pct = ("red", whole(red)) if red >= 50 else ("blue", 100 - whole(red))

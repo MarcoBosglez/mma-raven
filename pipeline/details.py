@@ -13,7 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 from mma.methods import METHODS
-from pipeline.last_fights import last_fights, rank_lookup
+from pipeline.last_fights import last_fights, pro_record, rank_lookup
 
 DETAILS_PATH = Path(__file__).resolve().parents[1] / "web" / "data" / "details.json"
 FIRST_YEAR = 2026     # the first year with a page per fight: PAST_CARDS_FROM in web/src/lib/data/index.ts
@@ -96,12 +96,15 @@ def live_details(card_fight, red_id):
 
 
 def add_last_fights(details, fights, fighters):
-    """Fill in both fighters' last five for the fights that don't have them, like cards published before they existed."""
+    """Fill in both fighters' last five, and their pro record going in, for the fights that don't have them: cards published
+    before the last five existed, and backtest cards, since ufcstats only has today's record."""
     ranks, bios = rank_lookup(fights), fighters.set_index("fighter_id", drop=False)
     for f in fights[fights["fight_id"].isin(details)].itertuples(index=False):
         for corner, fid in (("red", f.red_id), ("blue", f.blue_id)):
             if details[f.fight_id][corner].get("last_fights") is None:
                 details[f.fight_id][corner]["last_fights"] = last_fights(fights, ranks, bios.loc[fid], f.date)
+            if details[f.fight_id][corner].get("record") is None:
+                details[f.fight_id][corner]["record"] = pro_record(fights, bios.loc[fid], f.date)
     return details
 
 

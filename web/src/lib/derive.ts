@@ -70,7 +70,9 @@ export function readMethods(bout: AnyBout) {
   );
   return {
     ...chances,
-    likeliest: all.reduce((best, one) => (one.exact > best.exact ? one : best)),
+    // The pick's likeliest way to win. Taken over both fighters it can be the other one's: a pick who wins by KO or
+    // decision about equally can trail an opponent whose wins are nearly all decisions.
+    likeliest: all.filter((one) => one.side === model.side).reduce((best, one) => (one.exact > best.exact ? one : best)),
     decision: chances.red.dec + chances.blue.dec,
   };
 }

@@ -14,7 +14,7 @@ export type RosterEntry = {
   lbs: number;
   women: boolean;
 };
-// [opponent's place in the roster, this fighter's chance, likeliest ending (0-2: theirs, 3-5: the opponent's,
+// [opponent's place in the roster, this fighter's chance, the favorite's likeliest win (0-2: theirs, 3-5: the opponent's,
 // in the order of `methods`), its chance, chance of a decision], all in percent.
 export type Opponent = [number, number, number, number, number];
 type Raw = { updated: string; methods: WinMethod[]; roster: RosterEntry[]; pairs: Record<string, Opponent[]> };

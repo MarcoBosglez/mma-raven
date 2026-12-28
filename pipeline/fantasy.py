@@ -6,7 +6,7 @@ Writes two files for the site, and only the chances: the model and its stats sta
   web/data/fantasy.json        the matchups in FEATURED, each with a page like a real fight's
   web/data/fantasy-pairs.json  every active fighter, and the chance for each pair the site lets you pick:
                                same sex, at most 25 lb apart (light heavyweight vs heavyweight too).
-                               pairs[i] lists [j, i's chance, likeliest ending, its chance, chance of a decision]
+                               pairs[i] lists [j, i's chance, the favorite's likeliest win, its chance, chance of a decision]
                                for each j after i in roster, in percent. The ending is a place in methods, plus 3
                                when it's j's.
 Active: a UFC fight in the last two years. Everyone's numbers are as of today. Each chance is the average of both
@@ -214,7 +214,8 @@ def main():
         if (a, b) not in found:
             continue
         p, methods = found[(a, b)]
-        likeliest = max(((side, m) for side in ("a", "b") for m in METHODS), key=lambda sm: methods[sm[0]][sm[1]])
+        favorite = "a" if p >= 0.5 else "b"          # the favorite's likeliest way to win, as on the fight pages
+        likeliest = (favorite, max(METHODS, key=lambda m: methods[favorite][m]))
         code = ("a", "b").index(likeliest[0]) * len(METHODS) + list(METHODS).index(likeliest[1])
         judges = methods["a"]["dec"] + methods["b"]["dec"]
         table.setdefault(index[a], []).append(

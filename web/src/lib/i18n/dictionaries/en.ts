@@ -160,7 +160,7 @@ export const en: Dictionary = {
     last5: "Last 5",
     win: "Win",
     loss: "Loss",
-    likely: "Most likely outcome",
+    likely: "Most likely way to win",
     likelyBy: (by) => `by ${by}`,
     chance: "chance",
     judges: "goes to the judges",
@@ -276,7 +276,7 @@ export const en: Dictionary = {
       `The model ${past ? "had" : "has"} ${lean} at ${pct}%. That's within 3 points of 50/50, so it counts as a coin flip and the pick ${past ? "was" : "is"} the betting favorite, ${pick}.${right === undefined ? "" : right ? " The pick was right." : " The pick was wrong."}`,
     noPick: "The model has no pick for this one: one of the two has no earlier fights on record.",
     ending: (name, by, pct, judges) =>
-      `Likeliest ending: ${name} by ${by}, ${pct}%. Chance of going to the judges: ${judges}%.`,
+      `Most likely way for ${name} to win: ${by}, ${pct}%. Chance of going to the judges: ${judges}%.`,
     market: (name, pct, agrees, past) =>
       `The betting odds ${past ? "favored" : "favor"} ${name}${agrees === undefined ? "" : agrees ? " too" : " instead"}, at ${pct}%.`,
     noMarket: "There are no betting odds for this fight yet.",

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Barlow, Barlow_Condensed, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -64,6 +66,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </div>
           <BackToTop />
         </LocaleProvider>
+        {/* Vercel Web Analytics (page views, no cookies) and Speed Insights (how fast pages load for visitors).
+            They only send data when the site runs on Vercel; locally they just log to the console. */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

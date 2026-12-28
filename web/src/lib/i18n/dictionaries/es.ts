@@ -162,7 +162,7 @@ export const es: Dictionary = {
     last5: "Últimas 5",
     win: "Victoria",
     loss: "Derrota",
-    likely: "Resultado más probable",
+    likely: "Forma más probable de ganar",
     likelyBy: (by) => `por ${by}`,
     chance: "probabilidad de resultado",
     judges: "probabilidad de irse a decisión",
@@ -278,7 +278,7 @@ export const es: Dictionary = {
       `El modelo ${past ? "le daba" : "le da"} ${pct}% a ${lean}. Está a menos de 3 puntos del 50/50, así que cuenta como un volado y la elección ${past ? "fue" : "es"} el favorito de el mercado de apuestas, ${pick}.${right === undefined ? "" : right ? " La elección acertó." : " La elección falló."}`,
     noPick: "El modelo no tiene predicción para esta pelea: uno de los dos no tiene peleas anteriores registradas.",
     ending: (name, by, pct, judges) =>
-      `Final más probable: ${name} por ${by}, ${pct}%. Probabilidad de llegar a los jueces: ${judges}%.`,
+      `Forma más probable en que gane ${name}: por ${by}, ${pct}%. Probabilidad de llegar a los jueces: ${judges}%.`,
     market: (name, pct, agrees, past) =>
       `el mercado de apuestas${agrees === undefined ? "" : agrees ? " también" : ", en cambio,"} ${past ? "favorecían" : "favorecen"} a ${name}, con ${pct}%.`,
     noMarket: "Aún no hay apuestas para esta pelea.",
