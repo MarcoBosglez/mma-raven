@@ -211,12 +211,17 @@ export type Dictionary = {
   about: {
     title: string;
     subtitle: string;
-    why: string;
-    notAi: string; // what kind of model it is
-    weekly: string;
-    honest: (fights: string, model: string, market: string) => string;
-    luck: (favoritesLost: string) => string;
-    support: string; // the site is free; what a coffee helps pay for
+    // Text between ** and ** is shown in bold yellow (numbers, mostly).
+    intro: string;
+    notAi: { title: string; body: string }; // what kind of model it is: not an AI chatbot
+    accuracy: {
+      title: string;
+      model: string; // how often the model's picks were right
+      favorites: string; // how often the betting favorites won
+      favoritesLost: string;
+      note: (fights: string) => string;
+    };
+    facts: { title: string; body: string }[]; // short cards: when picks change, odds, backtest, luck, support
     portfolio: string;
     github: string;
     coffee: string;

@@ -305,15 +305,41 @@ export const es: Dictionary = {
   about: {
     title: "Hola, soy Marco",
     subtitle: "Hice este sitio y el modelo detrás de él.",
-    why: "Empezó como un proyecto para mi clase de ciencia de datos en DigiPen, con una pregunta: ¿qué tan predecible es el MMA? Junté todas las peleas de la UFC desde el primer evento en 1993, entrené un modelo con miles de ellas y puse aquí sus elecciones junto a lo que dicen el mercado de apuestas.",
-    notAi: "El modelo es un modelo estadístico, una regresión logística entrenada con estadísticas de peleas. No es un chatbot de inteligencia artificial ni un modelo de lenguaje como ChatGPT: no lee noticias ni escribe nada, solo compara números.",
-    weekly: "Cada semana el sitio lee los resultados nuevos, revisa cómo le fue en la última cartelera y predice la siguiente. El fin de semana de las peleas, las elecciones se actualizan una última vez antes de la primera pelea, y después ya no cambian.",
-    honest: (fights, model, market) =>
-      `El modelo nunca ve el mercado de apuestas, así que sus elecciones son propias, salvo cuando es un volado: si está a menos de 3 puntos del 50/50, la elección es el favorito de el mercado de apuestas. Los favoritos de las apuestas siguen adelante: en ${fights} peleas que el modelo no había visto, acertó el ${model} y los favoritos ganaron el ${market}. Las carteleras marcadas como "simulación" se calificaron después de las peleas, cada una con un modelo que solo conocía las peleas anteriores. Desde enero de 2027, las predicciones se publican antes de las peleas.`,
-    luck: (favoritesLost) =>
-      `Además, las MMA son muy impredecibles y la suerte influye mucho. Un golpe, un corte o una decisión cerrada de los jueces puede cambiar una pelea, y ninguna estadística lo puede ver venir. En esas mismas peleas, hasta los favoritos de las apuestas perdieron el ${favoritesLost} de las veces, así que el modelo también va a fallar muchas.`,
-    support:
-      "El sitio es gratis, sin anuncios ni enlaces de apuestas. Si te sirve, puedes apoyarlo en Buy Me a Coffee. Eso ayuda a pagar el dominio y el tiempo que le dedico a las predicciones de cada semana.",
+    intro:
+      "Este sitio empezó como un proyecto para mi clase de ciencia de datos en DigiPen, con una pregunta: ¿qué tan predecible es el MMA? Junté todas las peleas de la UFC desde el primer evento en **1993**, entrené un modelo con ellas y puse sus elecciones junto a lo que dicen las apuestas.",
+    notAi: {
+      title: "Qué es el modelo",
+      body: "El modelo es un modelo estadístico, una regresión logística entrenada con estadísticas de peleas. **No es un chatbot de inteligencia artificial ni un modelo de lenguaje como ChatGPT.** No lee noticias ni escribe nada. Solo compara números.",
+    },
+    accuracy: {
+      title: "Qué tan seguido aciertan las elecciones",
+      model: "Las elecciones de mi modelo acertaron",
+      favorites: "Los favoritos de las apuestas ganaron",
+      favoritesLost: "Los favoritos de las apuestas perdieron",
+      note: (fights) => `En **${fights}** peleas que el modelo no había visto.`,
+    },
+    facts: [
+      {
+        title: "Cuándo cambian las elecciones",
+        body: "Cada **lunes** el sitio lee los resultados nuevos, califica la última cartelera y predice la siguiente. El fin de semana de las peleas, las elecciones se actualizan una última vez y se cierran cuando empieza la primera pelea.",
+      },
+      {
+        title: "El modelo y las apuestas",
+        body: "El modelo nunca ve las apuestas, así que sus elecciones son propias. La única excepción es un volado: si una pelea está a menos de **3 puntos** del 50/50, la elección es el favorito de las apuestas.",
+      },
+      {
+        title: "Carteleras de simulación",
+        body: "Las carteleras marcadas como \"simulación\" se calificaron después de las peleas, cada una con un modelo que solo conocía las peleas anteriores. Desde **enero de 2027**, todas las elecciones se publican antes de las peleas.",
+      },
+      {
+        title: "Por qué falla el modelo",
+        body: "Un golpe, un corte o una decisión cerrada de los jueces puede cambiar una pelea, y ninguna estadística lo puede ver venir. El modelo va a fallar muchas peleas.",
+      },
+      {
+        title: "Apoyar el sitio",
+        body: "El sitio es gratis, sin anuncios ni enlaces de apuestas. Buy Me a Coffee ayuda a pagar el dominio y el tiempo que le dedico a las elecciones de cada semana.",
+      },
+    ],
     portfolio: "Mi portafolio",
     github: "Mi GitHub",
     coffee: "Invítame un café",

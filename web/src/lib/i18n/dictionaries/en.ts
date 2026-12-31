@@ -303,15 +303,41 @@ export const en: Dictionary = {
   about: {
     title: "Hey, I'm Marco",
     subtitle: "I made this site and the model behind it.",
-    why: "It started as a project for my data science class at DigiPen, with one question: how predictable is MMA, really? I collected every UFC fight since the first event in 1993, trained a model on thousands of them, and put its picks here next to what the betting odds say.",
-    notAi: "The model is a statistical model, a logistic regression trained on fight stats. It isn't an AI chatbot or a language model like ChatGPT: it doesn't read the news or write anything, it only compares numbers.",
-    weekly: "Every week the site reads the new results, checks how the last card went and predicts the next one. On fight weekend the picks get one last update before the first fight, and never change after that.",
-    honest: (fights, model, market) =>
-      `The model never looks at the odds, so its picks are its own, except on a coin flip: when it's within 3 points of 50/50, the pick is the betting favorite. The betting favorites are still ahead: on ${fights} fights the model hadn't seen, it got ${model} right and the favorites won ${market}. Cards marked "backtest" were scored after the fact, each one by a model that only knew the fights before it. From January 2027 on, the picks go up before the fights.`,
-    luck: (favoritesLost) =>
-      `MMA is also very unpredictable, and luck plays a big part. One punch, a cut or a close decision from the judges can change a fight, and no stat can see that coming. On those same fights, even the betting favorites lost ${favoritesLost} of the time, so expect the model to get a lot of fights wrong.`,
-    support:
-      "The site is free, with no ads or betting links. If you find it useful, you can support it on Buy Me a Coffee. That helps pay for the domain and the time I put into the weekly picks.",
+    intro:
+      "This site started as a project for my data science class at DigiPen, with one question: how predictable is MMA? I collected every UFC fight since the first event in **1993**, trained a model on them and put its picks next to the betting odds.",
+    notAi: {
+      title: "What the model is",
+      body: "The model is a statistical model, a logistic regression trained on fight stats. **It isn't an AI chatbot or a language model like ChatGPT.** It doesn't read the news or write anything. It only compares numbers.",
+    },
+    accuracy: {
+      title: "How often the picks are right",
+      model: "My model's picks were right",
+      favorites: "The betting favorites won",
+      favoritesLost: "The betting favorites lost",
+      note: (fights) => `On **${fights}** fights the model hadn't seen before.`,
+    },
+    facts: [
+      {
+        title: "When the picks change",
+        body: "Every **Monday** the site reads the new results, scores the last card and predicts the next one. On fight weekend the picks get one last update, and they lock when the first fight starts.",
+      },
+      {
+        title: "The model and the betting odds",
+        body: "The model never looks at the odds, so its picks are its own. The one exception is a coin flip: when a fight is within **3 points** of 50/50, the pick is the betting favorite.",
+      },
+      {
+        title: "Backtest cards",
+        body: "Cards marked \"backtest\" were scored after the fights, each one by a model that only knew the fights before it. From **January 2027** on, every pick goes up before the fights.",
+      },
+      {
+        title: "Why the model misses",
+        body: "One punch, a cut or a close decision from the judges can change a fight, and no stat can see that coming. Expect the model to get a lot of fights wrong.",
+      },
+      {
+        title: "Supporting the site",
+        body: "The site is free, with no ads or betting links. Buy Me a Coffee helps pay for the domain and the time I put into the weekly picks.",
+      },
+    ],
     portfolio: "My portfolio",
     github: "My GitHub",
     coffee: "Buy me a coffee",

@@ -2,12 +2,16 @@
 
 import { VersusOdds } from "@/components/about/versus-odds";
 import { useLocale } from "@/components/providers/locale-provider";
-import { Cog } from "lucide-react";
+import { CalendarClock, Calculator, Coffee, Cog, Dices, History, Scale, type LucideIcon } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Heading, PageTitle } from "@/components/ui/heading";
+import { Highlight } from "@/components/ui/highlight";
 import type { Accuracy, Numbers } from "@/lib/data";
 import { thousands } from "@/lib/format";
 import { COFFEE, GITHUB, PORTFOLIO } from "@/lib/site";
+
+// One icon per card in t.about.facts, in the same order.
+const FACT_ICONS: LucideIcon[] = [CalendarClock, Scale, History, Dices, Coffee];
 
 export function AboutPage({ numbers, accuracy }: { numbers: Numbers; accuracy: Pick<Accuracy, "tested" | "seasons" | "versus"> }) {
   const { t } = useLocale();
@@ -27,14 +31,41 @@ export function AboutPage({ numbers, accuracy }: { numbers: Numbers; accuracy: P
         <div>
           <PageTitle>{t.about.title}</PageTitle>
           <p className="mt-3 text-lg font-semibold text-eye">{t.about.subtitle}</p>
-          <div className="mt-5 max-w-[62ch] space-y-4 text-base leading-relaxed">
-            <p>{t.about.why}</p>
-            <p>{t.about.notAi}</p>
-            <p>{t.about.weekly}</p>
-            <p>{t.about.honest(thousands(tested.n), pct(tested.modelPct), pct(tested.marketPct))}</p>
-            <p>{t.about.luck(pct(100 - tested.marketPct))}</p>
-            <p>{t.about.support}</p>
-          </div>
+          <p className="mt-5 max-w-[62ch] text-base leading-relaxed">
+            <Highlight text={t.about.intro} />
+          </p>
+
+          <section className="mt-6 border border-line border-l-[6px] border-l-eye bg-card px-5 py-[18px]">
+            <h2 className="flex items-center gap-2.5 font-ui text-[18px] font-extrabold uppercase">
+              <Calculator aria-hidden="true" strokeWidth={2.2} className="size-5 flex-none text-eye" />
+              {t.about.notAi.title}
+            </h2>
+            <p className="mt-1.5 text-[15px] leading-relaxed">
+              <Highlight text={t.about.notAi.body} />
+            </p>
+          </section>
+
+          <section className="mt-4 border border-line bg-card px-5 py-[18px]">
+            <h2 className="kicker text-ink2">{t.about.accuracy.title}</h2>
+            <dl className="mt-3 grid grid-cols-3 gap-4">
+              {[
+                { label: t.about.accuracy.model, value: tested.modelPct, color: "text-eye" },
+                { label: t.about.accuracy.favorites, value: tested.marketPct, color: "text-blue" },
+                { label: t.about.accuracy.favoritesLost, value: 100 - tested.marketPct, color: "text-blue" },
+              ].map((stat) => (
+                <div key={stat.label} className="flex flex-col-reverse">
+                  <dt className="mt-1.5 text-[13px] leading-snug font-semibold text-ink2">{stat.label}</dt>
+                  <dd className={`font-display text-[clamp(30px,6vw,46px)] leading-none font-black italic ${stat.color}`}>
+                    {pct(stat.value)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-[13.5px] text-ink2">
+              <Highlight text={t.about.accuracy.note(thousands(tested.n))} />
+            </p>
+          </section>
+
           <div className="mt-6 flex flex-wrap gap-3">
             <ButtonLink href={PORTFOLIO}>{t.about.portfolio}</ButtonLink>
             <ButtonLink href={GITHUB} look="secondary">
@@ -68,6 +99,23 @@ export function AboutPage({ numbers, accuracy }: { numbers: Numbers; accuracy: P
           </dl>
         </aside>
       </div>
+
+      <ul className="mt-10 grid gap-3 desk:grid-cols-3 desk:gap-4">
+        {t.about.facts.map((fact, i) => {
+          const Icon = FACT_ICONS[i] ?? Cog;
+          return (
+            <li key={fact.title} className="border border-line bg-card px-5 py-[18px]">
+              <h3 className="flex items-center gap-2.5 font-ui text-[18px] font-extrabold uppercase">
+                <Icon aria-hidden="true" strokeWidth={2.2} className="size-5 flex-none text-eye" />
+                {fact.title}
+              </h3>
+              <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink2">
+                <Highlight text={fact.body} />
+              </p>
+            </li>
+          );
+        })}
+      </ul>
 
       <section className="mt-12">
         <Heading icon={Cog}>{t.about.howTitle}</Heading>
